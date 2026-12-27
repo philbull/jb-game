@@ -6,7 +6,7 @@
 # {record} is the delivery record in mission 1. {professor} is the driver in mission 5.
 
 [interface]
-welcome = You’re on cart duty. What should we call you on the radio?
+welcome = You’re on site duty. What should we call you on the radio?
 start = Switch on the radio
 accept = Accept mission
 decline = Decline · Keep driving
@@ -17,16 +17,16 @@ freeDrive = Free Drive
 
 [mission 1]
 title = Alien toys
-caller = Control room
-description = {name}, collect the box of alien toys at the main observatory entrance, then deliver it to the Planet Pavilion gift shop. Stop in each yellow circle. Wait 3 seconds at closed barriers.
-tip = Stay in the green Staff only bay for 3 seconds to get 1.5× speed for 30 seconds.
+caller = First Light Pavilion
+description = Hi {name}, a delivery went to the wrong place. Please collect the box of alien toys at the control building, then deliver it to the Planet Pavilion gift shop.
+tip = Park in the green Staff only bay for 3 seconds to get 1.5× speed for 30 seconds.
 successTitle = Toys delivered!
 success = Gift shop delivery in {time} s. {record}
 
 [mission 2]
-title = Bearing run
+title = Wheel bearing run
 caller = Chief Engineer
-description = {name}, collect the steel bearing from the telescope workshop. Stop in the yellow circle to load it, then deliver it to the base of Lovell.
+description = Oh no, one of the wheel bearings needs replacing! {name}, please collect the bearing from the Telescope Workshop and deliver it to the base of Lovell so I can fit it.
 tip = Stay at or below 22 mph on roads and 9 mph on grass. Press L after loading to limit speed to 22 mph on roads and 9 mph off road.
 successTitle = Bearing delivered!
 success = The Chief Engineer has the bearing. Nice work!
@@ -34,23 +34,23 @@ success = The Chief Engineer has the bearing. Nice work!
 [mission 3]
 title = Falcon watch
 caller = Site Manager
-description = {name}, pigeons are nesting high on Lovell. Follow the peregrine around the Lovell track. It will land on the timber stands. Enter the green circle while it’s perched to catch it.
-tip = Dodge the red impact circles. A single hit ends the chase. The yellow marker shows the next perch.
+description = Pigeons are nesting high up on Lovell again, but Percy the Peregrine is AWOL! Find where Percy is perching and try to catch him so he returns to pigeon catching duty.
+tip = Dodge the droppings and try to get to Percy's next perch son you can catch him.
 successTitle = Falcon captured!
 success = You reached the peregrine on its perch. The telescope is clear!
 
 [mission 4]
 title = VIP visit
-caller = Site Manager
-description = {name}, a VIP is circling in a black helicopter! Pick up the computer, cable reel, scrap metal and magnet. Take all four through the visitor barrier to the yellow skip, then park at the observatory entrance before touchdown.
-tip = Drive through each yellow circle. Follow the arrows or collect in any order. The gravel track to Blackett’s Hut is bumpy.
+caller = Director
+description = {name}, a VIP is circling in a black helicopter and we need to make a good impression! Collect all the junk and drop it in the yellow skip before they touchdown.
+tip = Collect the junk in any order and take it to the yellow skip.
 successTitle = VIP welcomed!
-success = Four items recycled and the cart parked before touchdown.
+success = Four items recycled and got back to the control building before touchdown.
 
 [mission 5]
 title = The getaway
-caller = Director
-description = {name}, an emeritus professor has “accidentally” pinched our receiver! The red cart left the observatory 16 seconds ago. They’re looping round SKA and Lovell, then Mark II, before heading to Blackett’s Hut.
-tip = Stay inside the moving red circle for 3 continuous seconds. They’re 2 mph slower on each surface. Dodge the flying tech! A hit halves your speed for 3 seconds.
+caller = RF Engineer
+description = Yikes, an emeritus professor has “accidentally” pinched our brand-new receiver. The red cart left the observatory 16 seconds ago. Catch them before they break it!
+tip = Stay inside the moving red circle for a full 3 seconds to catch them. But look out for flying debris!
 successTitle = Receiver recovered!
-success = {professor} handed back the receiver after {time} seconds. All five missions complete!
+success = {professor} reluctantly handed back the receiver after {time} seconds. Mission complete!
