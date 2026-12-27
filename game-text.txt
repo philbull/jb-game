@@ -1,0 +1,56 @@
+# Jodrell Bank: Mission Control
+# Edit the words after = and keep the section headings and field names.
+# Use {name} wherever you want the driver's name. Leave it out if you prefer.
+# Continue a description on a new line if needed. No quotes or HTML required.
+# In success messages, {time} is the elapsed time in seconds.
+# {record} is the delivery record in mission 1. {professor} is the driver in mission 5.
+
+[interface]
+welcome = You’re on cart duty. What should we call you on the radio?
+start = Switch on the radio
+accept = Accept mission
+decline = Decline · Keep driving
+pause = Mission paused
+resume = Resume
+retry = Retry mission
+freeDrive = Free Drive
+
+[mission 1]
+title = Alien toys
+caller = Control room
+description = {name}, collect the box of alien toys at the main observatory entrance, then deliver it to the Planet Pavilion gift shop. Stop in each yellow circle. Wait 3 seconds at closed barriers.
+tip = Stay in the green Staff only bay for 3 seconds to get 1.5× speed for 30 seconds.
+successTitle = Toys delivered!
+success = Gift shop delivery in {time} s. {record}
+
+[mission 2]
+title = Bearing run
+caller = Chief Engineer
+description = {name}, collect the steel bearing from the telescope workshop. Stop in the yellow circle to load it, then deliver it to the base of Lovell.
+tip = Stay at or below 22 mph on roads and 9 mph on grass. Press L after loading to limit speed to 22 mph on roads and 9 mph off road.
+successTitle = Bearing delivered!
+success = The Chief Engineer has the bearing. Nice work!
+
+[mission 3]
+title = Falcon watch
+caller = Site Manager
+description = {name}, pigeons are nesting high on Lovell. Follow the peregrine around the Lovell track. It will land on the timber stands. Enter the green circle while it’s perched to catch it.
+tip = Dodge the red impact circles. A single hit ends the chase. The yellow marker shows the next perch.
+successTitle = Falcon captured!
+success = You reached the peregrine on its perch. The telescope is clear!
+
+[mission 4]
+title = VIP visit
+caller = Site Manager
+description = {name}, a VIP is circling in a black helicopter! Pick up the computer, cable reel, scrap metal and magnet. Take all four through the visitor barrier to the yellow skip, then park at the observatory entrance before touchdown.
+tip = Drive through each yellow circle. Follow the arrows or collect in any order. The gravel track to Blackett’s Hut is bumpy.
+successTitle = VIP welcomed!
+success = Four items recycled and the cart parked before touchdown.
+
+[mission 5]
+title = The getaway
+caller = Director
+description = {name}, an emeritus professor has “accidentally” pinched our receiver! The red cart left the observatory 16 seconds ago. They’re looping round SKA and Lovell, then Mark II, before heading to Blackett’s Hut.
+tip = Stay inside the moving red circle for 3 continuous seconds. They’re 2 mph slower on each surface. Dodge the flying tech! A hit halves your speed for 3 seconds.
+successTitle = Receiver recovered!
+success = {professor} handed back the receiver after {time} seconds. All five missions complete!

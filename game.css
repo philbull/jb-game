@@ -151,3 +151,9 @@
 .aboutText ul{padding-left:19px}
 .tracks{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:14px;border-radius:12px;background:#e2f2ed;font-size:14px}
 .tracks dd{margin:0;font-family:monospace;align-self:center}
+/* Let longer briefings wrap and scroll, including on narrow touch screens. */
+#message,#tipText,#copy{white-space:pre-line;overflow-wrap:anywhere}
+#radio *,#copy{touch-action:pan-y}
+#caller,#callTitle,#replays button,#select button{overflow-wrap:anywhere}
+#replays{max-height:calc(100dvh - 100px);overflow-y:auto}
+#replays,#replays *{touch-action:pan-y}

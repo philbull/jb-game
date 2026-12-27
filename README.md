@@ -4,6 +4,25 @@ An unofficial browser game by **Phil Bull** (phil.bull@manchester.ac.uk).
 
 Drive a golf cart around a model of Jodrell Bank Observatory. Deliver alien toys, transport a heavy bearing, catch a falcon, prepare for a VIP visit and chase a professor. Park in the blue bay outside the main observatory during free drive to play Night Shift.
 
+## Edit the game text
+
+Open [game-text.txt](game-text.txt) in GitHub, choose the pencil icon, change the words after `=` and commit. Once Pages has redeployed, reload the game. There is no build step.
+
+For example, under `[mission 1]` you could write
+
+```ini
+description = Hello {name}! Pick up the toys at the main entrance and take them to the gift shop.
+```
+
+The game adds quotation marks. Use `{name}` anywhere in a description or tip, or omit it. To add a paragraph, leave a blank line and continue on the next line. Keep the headings and field names. Lines starting with # are comments. Text is displayed literally, so no HTML or escaping is needed.
+
+- `title` updates the radio and mission menus. Keep it short.
+- `caller`, `description` and `tip` set the radio briefing. The pause screen uses the same description and tip.
+- `successTitle` and `success` control the completion message. See the top of the text file for placeholders.
+- `[interface]` contains the welcome prompt and common button labels.
+
+Missing or blank entries fall back to the game's built-in English text. Wording changes do not alter mission objectives, time limits, controls, credits or licensing.
+
 ## Publish on GitHub Pages
 
 1. Extract the ZIP. Upload the **contents** to the root of a repository, preserving the `licenses/` directory. Make sure `index.html` sits beside this README.

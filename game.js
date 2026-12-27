@@ -512,13 +512,54 @@ let level=0,loaded=false,limiter=false,limit=60,clockDelay=0,reason='',fallTime=
 let toyPickup,toysAboard=false,shopRoute,baseRoute,haul,circuit,cargo,birdZone,falcon,wings=[],drops=[],posts=[],landed=false,flightAngle,perchAngle,landingLeft=0;
 let shuttle,shuttlePose,shuttlePath,shuttleWheels=[],impact,target=[171,166],navLabel,firstLabel,nextDrop;
 const birdPeriod=35,TAU=2*PI,startAngle=-.38,rad=59.25;
+// game-text.txt overrides these defaults. Timers and icons stay in the game.
 const missions=[
- ['Control room','Alien toys',180,'Cart 01, collect the box of alien toys at the main observatory entrance, then deliver it to the Planet Pavilion gift shop. Stop in each yellow circle. Wait 3 seconds at closed barriers.','Stay in the green Staff only bay for 3 seconds to get 1.5× speed for 30 seconds.','☕'],
- ['Chief Engineer','Bearing run',270,'Cart 01, collect the steel bearing from the telescope workshop. Stop in the yellow circle to load it, then deliver it to the base of Lovell.','Stay at or below 22 mph on roads and 9 mph on grass. Press L after loading to limit speed to 22 mph on roads and 9 mph off road.','⚙'],
- ['Site Manager','Falcon watch',140,'Pigeons are nesting high on Lovell. Follow the peregrine around the Lovell track. It will land on the timber stands. Enter the green circle while it’s perched to catch it.','Dodge the red impact circles. A single hit ends the chase. The yellow marker shows the next perch.','🪶'],
- ['Site Manager','VIP visit',450,'Cart 01, a VIP is circling in a black helicopter! Pick up the computer, cable reel, scrap metal and magnet. Take all four through the visitor barrier to the yellow skip, then park at the observatory entrance before touchdown.','Drive through each yellow circle. Follow the arrows or collect in any order. The gravel track to Blackett’s Hut is bumpy.' ,'🚁'],
- ['Director','The getaway',240,'An emeritus professor has “accidentally” pinched our receiver! The red cart left the observatory 16 seconds ago. They’re looping round SKA and Lovell, then Mark II, before heading to Blackett’s Hut.','Stay inside the moving red circle for 3 continuous seconds. They’re 2 mph slower on each surface. Dodge the flying tech! A hit halves your speed for 3 seconds.','📡']
+ ["Control room", "Alien toys", 180, "{name}, collect the box of alien toys at the main observatory entrance, then deliver it to the Planet Pavilion gift shop. Stop in each yellow circle. Wait 3 seconds at closed barriers.", "Stay in the green Staff only bay for 3 seconds to get 1.5× speed for 30 seconds.", "☕", "Toys delivered!", "Gift shop delivery in {time} s. {record}"],
+ ["Chief Engineer", "Bearing run", 270, "{name}, collect the steel bearing from the telescope workshop. Stop in the yellow circle to load it, then deliver it to the base of Lovell.", "Stay at or below 22 mph on roads and 9 mph on grass. Press L after loading to limit speed to 22 mph on roads and 9 mph off road.", "⚙", "Bearing delivered!", "The Chief Engineer has the bearing. Nice work!"],
+ ["Site Manager", "Falcon watch", 140, "{name}, pigeons are nesting high on Lovell. Follow the peregrine around the Lovell track. It will land on the timber stands. Enter the green circle while it’s perched to catch it.", "Dodge the red impact circles. A single hit ends the chase. The yellow marker shows the next perch.", "🪶", "Falcon captured!", "You reached the peregrine on its perch. The telescope is clear!"],
+ ["Site Manager", "VIP visit", 450, "{name}, a VIP is circling in a black helicopter! Pick up the computer, cable reel, scrap metal and magnet. Take all four through the visitor barrier to the yellow skip, then park at the observatory entrance before touchdown.", "Drive through each yellow circle. Follow the arrows or collect in any order. The gravel track to Blackett’s Hut is bumpy.", "🚁", "VIP welcomed!", "Four items recycled and the cart parked before touchdown."],
+ ["Director", "The getaway", 240, "{name}, an emeritus professor has “accidentally” pinched our receiver! The red cart left the observatory 16 seconds ago. They’re looping round SKA and Lovell, then Mark II, before heading to Blackett’s Hut.", "Stay inside the moving red circle for 3 continuous seconds. They’re 2 mph slower on each surface. Dodge the flying tech! A hit halves your speed for 3 seconds.", "📡", "Receiver recovered!", "{professor} handed back the receiver after {time} seconds. All five missions complete!"]
 ];
+const interfaceText={"welcome": "You’re on cart duty. What should we call you on the radio?", "start": "Switch on the radio", "accept": "Accept mission", "decline": "Decline · Keep driving", "pause": "Mission paused", "resume": "Resume", "retry": "Retry mission", "freeDrive": "Free Drive"};
+function fillTextFields(text,values={}){
+ return text.replace(/\{(name|time|record|professor)\}/g,(token,key)=>key==='name'?player:values[key]??token)
+}
+async function readGameText(){
+ const fields={caller:0,title:1,description:3,tip:4,successTitle:6,success:7};
+ try{
+  const response=await fetch('game-text.txt',{cache:'no-cache'});
+  if(!response.ok)throw Error(response.status);
+  let section='',field='',lines=[];
+  function commit(){
+   const value=lines.join('\n').trim();
+   if(!value||!field)return;
+   if(section==='interface'&&Object.hasOwn(interfaceText,field))interfaceText[field]=value;
+   else if(/^mission [1-5]$/.test(section)&&Object.hasOwn(fields,field))
+    missions[Number(section.slice(-1))-1][fields[field]]=value;
+  }
+  for(const line of (await response.text()).split(/\r?\n/)){
+   const t=line.trim();
+   if(t.startsWith('#'))continue;
+   const heading=t.match(/^\[([^\]]+)\]$/),entry=t.match(/^([a-zA-Z]+)\s*=\s*(.*)$/);
+   if(heading||entry){
+    commit();lines=[];field='';
+    if(heading)section=heading[1].toLowerCase();
+    else {field=entry[1];lines.push(entry[2])}
+   }else if(field)lines.push(t)
+  }
+  commit()
+ }catch(err){console.warn('Using built-in game text.',err)}
+ missions.forEach((m,i)=>{
+  $('again'+i).lastChild.textContent=m[1];
+  $('job'+i).textContent='0'+(i+1)+' · '+m[1]
+ });
+ $('freeNow').lastChild.textContent=interfaceText.freeDrive;
+ $('switchRadio').textContent=interfaceText.start;
+ $('decline').textContent=interfaceText.decline;
+ $('resume').textContent=interfaceText.resume;
+ $('roam').textContent=interfaceText.freeDrive
+}
+
 let hard=[],ponds=[],mud=[],rough=false,mired=false,bump=0,spillLimit=22,trafficTime=0;
 function region(p){
  const a=p.map(q=>q[0]),b=p.map(q=>q[1]);
@@ -1531,7 +1572,7 @@ function welcome(){
  briefing();state='welcome';$('radio').hidden=true;$('cover').hidden=false;
  $('menu').hidden=true;$('welcome').hidden=false;$('coverId').textContent='WELCOME  /  CART 01';
  $('heading').textContent='Jodrell Bank: Mission Control';
- $('copy').textContent='You’re on cart duty. What should we call you on the radio?';
+ $('copy').textContent=interfaceText.welcome;
  $('driverName').focus()
 }
 // Embedded game previews can run scripts while blocking form submissions.
@@ -1578,21 +1619,22 @@ function callText(){
  const [who,title,duration,message,tip,icon]=missions[level];
  if(level===4&&!trail)trail=chasePath();
  const secs=level===4?Math.ceil(trail[trail.length-1].t-lead):duration;
- $('caller').textContent=who;$('callTitle').textContent=title;
+ $('caller').textContent=fillTextFields(who);$('callTitle').textContent=title;
  $('jobId').textContent='MISSION 0'+(level+1)+'  /  '+secs+' SECONDS';
- $('message').textContent='“'+player+', '+message.replace(/^Cart 01, /,'').replace(/^Pigeons/,'pigeons')+'”';
- $('tipText').textContent=tip;$('tipIcon').textContent=icon;
- $('accept').textContent='Accept mission'
+ $('message').textContent='“'+fillTextFields(message)+'”';
+ $('tipText').textContent=fillTextFields(tip);$('tipIcon').textContent=icon;
+ $('accept').textContent=interfaceText.accept
 }
 function complete(){
  state='won';if(gain)gain.gain.value=0;
+ const values={time:elapsed.toFixed(1)};
  if(level===0){
-  let record=!best||elapsed<best;if(record){best=elapsed;try{localStorage.setItem('jb-time-fenced',best)}catch{}}
-  cover('Toys delivered!','Gift shop delivery in '+elapsed.toFixed(1)+' s. '+(record?'New personal best!':'Best time '+best.toFixed(1)+' s.'),false)
- }else if(level===1)cover('Bearing delivered!','The Chief Engineer has the bearing. Nice work!',false);
- else if(level===4)cover('Receiver recovered!',profNames[chasePilot]+' handed back the receiver after '+elapsed.toFixed(1)+' seconds. All five missions complete!',false);
- else if(level===3)cover('VIP welcomed!','Four items recycled and the cart parked before touchdown.',false);
- else cover('Falcon captured!','You reached the peregrine on its perch. The telescope is clear!',false);
+  const record=!best||elapsed<best;
+  if(record){best=elapsed;try{localStorage.setItem('jb-time-fenced',best)}catch{}}
+  values.record=record?'New personal best!':'Best time '+best.toFixed(1)+' s.'
+ }
+ if(level===4)values.professor=profNames[chasePilot];
+ cover(fillTextFields(missions[level][6],values),fillTextFields(missions[level][7],values),false);
  beep(540);beep(760,.17,.16);beep(980,.25,.36);
  if(level<4){
   state='standby';driveAt=performance.now()+2800;scheduleCall(level+1);
@@ -1601,7 +1643,7 @@ function complete(){
 }
 function lose(msg,why){
  reason=why;state='lost';beep(140,.45);
- cover(msg,why,false);$('restart').textContent='Retry mission'
+ cover(msg,why,false);$('restart').textContent=interfaceText.retry
 }
 function updateBird(dt){
  const period=birdPeriod,flight=21,leg=Math.floor(elapsed/period),phase=elapsed%period;
@@ -2251,7 +2293,7 @@ function cover(title,txt,pause){
  $('observatory').textContent=touring?'★ Night shift · Observatory':'Observatory';
  $('homeDrive').hidden=true;$('roam').hidden=true;
  $('coverId').textContent='JODRELL BANK: MISSION CONTROL  /  0'+(level+1);$('menu').hidden=false;refreshMenu();
- keys={};$('cover').hidden=false;$('heading').textContent=title;$('copy').innerHTML=txt;$('resume').hidden=$('reset').hidden=!pause;$('restart').textContent=pause?'Restart mission':'Play again';$('ui').style.visibility='hidden';if(gain)gain.gain.value=0
+ keys={};$('cover').hidden=false;$('heading').textContent=title;$('copy').textContent=txt;$('resume').hidden=$('reset').hidden=!pause;$('restart').textContent=pause?'Restart mission':'Play again';$('ui').style.visibility='hidden';if(gain)gain.gain.value=0
 }
 function show(){
  $('homeDrive').hidden=true;$('roam').hidden=true;
@@ -2263,7 +2305,7 @@ function show(){
 function pause(){
  if(state==='paused'){$('resume').click();return}
  if(!['ready','run'].includes(state))return;
- pauseAt=performance.now();prior=state;state='paused';cover(touring?'Drive paused':'Mission paused',touring?(touring.name==='Control Room'?'Park in the blue bay to observe with Lovell.':touring.name==='Visitor shuttle'?'Watch for the 24 mph flatbed between SKA and the visitor centre.':touring.loop?'The white flatbed circles at 11 mph. Leave room for it on the bends.':'Stop beside a barrier for 3 seconds.'):(missions[level][3]+'<br><br>'+missions[level][4]),true)
+ pauseAt=performance.now();prior=state;state='paused';cover(touring?'Drive paused':interfaceText.pause,touring?(touring.name==='Control Room'?'Park in the blue bay to observe with Lovell.':touring.name==='Visitor shuttle'?'Watch for the 24 mph flatbed between SKA and the visitor centre.':touring.loop?'The white flatbed circles at 11 mph. Leave room for it on the bends.':'Stop beside a barrier for 3 seconds.'):(fillTextFields(missions[level][3]+'\n\n'+missions[level][4])),true)
 }
 $('pause').onclick=pause;$('resume').onclick=()=>{if(pending)clockDelay+=performance.now()-pauseAt;state=prior;show()};
 function recover(){
@@ -2331,7 +2373,7 @@ function step(dt){
  if(state==='ready'&&(forward||reverse)){state='run';beep(480);beep(735,.12,.12)}
  if(state!=='run')return;
  graze(dt);
- const wasSlow=chasing()&&elapsed<slowUntil,oldCap=speedCap();trafficTime+=dt;elapsed+=dt;if(!touring&&elapsed>=limit){elapsed=limit;if(level===4){positionTruck();moveProfessor(0);if(elapsed>=limit)escaped()}else if(level===3)endVIP(false);else lose('Time’s up!',missions[level][3]);return}
+ const wasSlow=chasing()&&elapsed<slowUntil,oldCap=speedCap();trafficTime+=dt;elapsed+=dt;if(!touring&&elapsed>=limit){elapsed=limit;if(level===4){positionTruck();moveProfessor(0);if(elapsed>=limit)escaped()}else if(level===3)endVIP(false);else lose('Time’s up!',fillTextFields(missions[level][3]));return}
  let s=Number(!!keys.d)-Number(!!keys.a),a=Number(forward)-Number(reverse);
  steer+=(s-steer)*min(1,dt*10);
  let braking=keys.brake||(forward&&reverse);
@@ -2528,7 +2570,7 @@ async function init(){
  camera=new T.PerspectiveCamera(64,1,.16,1800);resize();window.addEventListener('resize',resize);
  scene=new T.Scene();scene.background=new T.Color(0x8bd7fc);scene.fog=new T.FogExp2(0xd1edf9,.00335);
  scene.add(new T.HemisphereLight(0xfffaff,0x979ca6,1.87));let sun=new T.DirectionalLight(0xfff2d6,2.22);sun.position.set(100,130,40);scene.add(sun);
- let [data,terrain]=await Promise.all([fetch('survey.json').then(r=>r.json()),fetch('bank.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b)[0]===31?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b),document.fonts.load('24px F')]);
+ let [data,terrain]=await Promise.all([fetch('survey.json').then(r=>r.json()),fetch('bank.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b)[0]===31?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b),document.fonts.load('24px F'),readGameText()]);
  route=data.route;trees=data.trees;blocks=data.blocks;roadLines=data.roads;
  bank(terrain);prepare();landscape();makeTraffic(data.truckPath);car();initJobs(data);$('menu').hidden=false;welcome();tick(performance.now())
 }
