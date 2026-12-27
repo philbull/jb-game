@@ -35,7 +35,7 @@ success = The Chief Engineer has the bearing. Nice work!
 title = Falcon watch
 caller = Site Manager
 description = Pigeons are nesting high up on Lovell again, but Percy the Peregrine is AWOL! Find where Percy is perching and try to catch him so he returns to pigeon catching duty.
-tip = Dodge the droppings and try to get to Percy's next perch son you can catch him.
+tip = Dodge the droppings and try to get to Percy's next perch so you can catch him.
 successTitle = Falcon captured!
 success = You reached the peregrine on its perch. The telescope is clear!
 
