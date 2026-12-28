@@ -26,8 +26,8 @@
    <button id="record">● &nbsp; Record <kbd>Space</kbd></button>
   </div>
   <div id="slew">
-   <small>STEER · WASD</small>
-   <div><button data-slew="w" aria-label="Raise altitude">↑</button><button data-slew="a" aria-label="Turn left">←</button><button data-slew="s" aria-label="Lower altitude">↓</button><button data-slew="d" aria-label="Turn right">→</button></div>
+   <small>STEER</small>
+   <span class="stick" id="skyStick"><i></i></span>
    <button id="nPause">Pause · P</button>
   </div>
  </div>
@@ -36,12 +36,12 @@
 <div id="rescueTime" hidden></div><main id="ui"><div id="boost" hidden></div>
 <section id="job"><div class="alien" id="badge"><svg viewBox="0 0 64 64"><path d="M22 28L14 9M43 28l7-19" stroke="#182e41" stroke-width="4"/><g fill="#aff561" stroke="#182e41" stroke-width="3.3"><circle cx="14" cy="9" r="5"/><circle cx="50" cy="9" r="5"/><path d="M7 38C6 7 58 7 57 38Q53 56 32 59Q11 56 7 38Z"/></g><g fill="#162d3a"><ellipse cx="21" cy="35" rx="5" ry="7"/><ellipse cx="43" cy="35" rx="5" ry="7"/></g><path d="M27 46Q32 51 37 46" fill="none" stroke="#182e41" stroke-width="3" stroke-linecap="round"/><g fill="white"><circle cx="22" cy="32" r="1.9"/><circle cx="44" cy="32" r="1.9"/></g></svg></div><div><div class="small" id="mode">DELIVERY 01</div><strong id="load">Alien toys</strong></div></section>
 <div id="clock"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 6V3m6 5 2-2m-8 8V9"/></svg><span id="time">01:00</span></div>
-<nav><button id="history" aria-label="Missions and Free Drive" aria-controls="replays" aria-expanded="false" title="Missions and Free Drive" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h1m5 0h10M4 12h1m5 0h10M4 18h1m5 0h10"/></svg></button><button id="music" title="Music (N)">♫</button><button id="sound" aria-label="Toggle sound" title="Sound (M)"></button><button id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button></nav><div id="replays" hidden><button id="freeNow"><span>↗</span>Free Drive</button><small>REPLAY MISSION</small><button id="again0" hidden><span>01</span>Alien toys</button><button id="again1" hidden><span>02</span>Bearing run</button><button id="again2" hidden><span>03</span>Falcon watch</button><button id="again3" hidden><span>04</span>VIP visit</button><button id="again4" hidden><span>05</span>The getaway</button></div>
+<nav><button id="history" aria-label="Missions and Free Drive" aria-controls="replays" aria-expanded="false" title="Missions and Free Drive" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h1m5 0h10M4 12h1m5 0h10M4 18h1m5 0h10"/></svg></button><button id="music" title="Music (N)">♫</button><button id="sound" aria-label="Toggle sound" title="Sound (M)"></button><button id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button></nav><div id="replays" hidden><button id="freeNow"><span>↗</span>Free Drive</button><small>REPLAY MISSION</small><button id="again0" hidden><span>01</span>Alien toys</button><button id="again1" hidden><span>02</span>Bearing run</button><button id="again2" hidden><span>03</span>Falcon watch</button><button id="again3" hidden><span>04</span>VIP visit</button><button id="again4" hidden><span>05</span>The getaway</button><div id="quickGames" hidden><small data-r="games"></small><button id="playNight"><span>✦</span><b></b></button><button id="playRepairs"><span>⚙</span><b></b></button></div></div>
 <div id="dest"><svg class="ico" viewBox="0 0 24 24"><path d="M19 10q0 5-7 12Q5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg><b id="place">Observatory entrance</b> <span id="distance"></span></div>
 <canvas id="map" width="404" height="404" aria-label="Route map"></canvas>
 <button id="limiter" hidden>Limiter OFF · L</button><div id="speed"><span id="gear">D</span><b id="mph">0</b> mph</div>
 <div id="prompt"><div id="hint">Drive to start</div><div class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or ↑ ← ↓ → <i></i><kbd>Space</kbd> Brake <i></i><kbd>R</kbd> Recover</div></div>
-<div id="touch"><div><button data-key="a">◀</button><button data-key="d">▶</button></div><div><button data-key="s">▼</button><button data-key="w">▲</button></div></div>
+<div id="touch"><span class="stick" id="driveStick"><i></i></span><div><button id="touchRecover">Recover</button><button id="touchBrake">Brake</button></div></div>
 <div id="impactTime" hidden></div><div id="notice" role="status"></div>
 </main>
 <section id="radio" role="dialog" aria-modal="true" aria-labelledby="callTitle" hidden>
@@ -70,7 +70,7 @@
 <path fill="#d2d1aa" d="M210 224 Q198 170 291 154 Q343 138 381 199 C414 239 402 312 342 319 Q281 349 250 293 Q206 285 210 224Z"/>
 <path fill="#74794a" d="M245 221 Q235 182 285 189 Q324 151 341 208 Q411 233 344 271 Q325 308 290 274 Q222 287 245 221Z"/>
 <path fill="none" stroke="white" stroke-opacity=".78" stroke-width="10" stroke-linecap="round" d="M223 211 Q229 178 264 172 M288 166 L299 164 M255 232 Q254 207 273 205"/>
-</svg></div><aside id="cover"><article><div class="small" id="coverId">JODRELL BANK: MISSION CONTROL &nbsp; / &nbsp; 01</div><h1 id="heading">Loading the cart…</h1><div id="copy">Observatory to Planet Pavilion</div><div role="group" id="welcome" hidden><label for="driverName">Driver name</label><input id="driverName" type="text" maxlength="24" autocomplete="given-name" placeholder="Your name" required><small id="nameError" role="alert" hidden>Please enter your name first.</small><button id="switchRadio" type="button">Switch on the radio</button><small>Drive with WASD or the arrow keys</small></div><button id="roam" hidden>Free drive</button><div id="wait"  hidden></div><div id="menu" hidden><button id="resume">Resume</button><button id="restart">Restart delivery</button><button id="homeDrive" hidden>Free drive from the observatory</button><button id="reset">Recover cart</button><div id="select" hidden><button id="job0">01 · Toys</button><button id="job1">02 · Bearing</button><button id="job2">03 · Falcon</button><button id="job3">04 · VIP</button><button id="job4">05 · Chase</button></div><div class="small" style="margin-top:8px">FREE DRIVE · NO TIMER</div><div class="choices"><button id="observatory">★ Night shift · Observatory</button><button id="south">South entrance</button><button id="visitor">Visitor car park</button><button id="loop">South loop · flatbed</button><button id="express">Visitor shuttle</button></div></div><button type="button" id="openAbout" aria-haspopup="dialog">About</button><footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></footer></article></aside>
+</svg></div><aside id="cover"><article><div class="small" id="coverId">JODRELL BANK: MISSION CONTROL &nbsp; / &nbsp; 01</div><h1 id="heading">Loading the cart…</h1><div id="copy">Observatory to Planet Pavilion</div><div role="group" id="welcome" hidden><label for="driverName">Driver name</label><input id="driverName" type="text" maxlength="24" autocomplete="given-name" placeholder="Your name" required><small id="nameError" role="alert" hidden>Please enter your name first.</small><button id="switchRadio" type="button">Switch on the radio</button><small>Drive with the joystick, WASD or arrow keys</small></div><button id="roam" hidden>Free drive</button><div id="wait"  hidden></div><div id="menu" hidden><button id="resume">Resume</button><button id="restart">Restart delivery</button><button id="homeDrive" hidden>Free drive from the observatory</button><button id="reset">Recover cart</button><div id="select" hidden><button id="job0">01 · Toys</button><button id="job1">02 · Bearing</button><button id="job2">03 · Falcon</button><button id="job3">04 · VIP</button><button id="job4">05 · Chase</button></div><div class="small" style="margin-top:8px">FREE DRIVE · NO TIMER</div><div class="choices"><button id="observatory">★ Night shift · Observatory</button><button id="repairs">Lovell repairs</button><button id="south">South entrance</button><button id="visitor">Visitor car park</button><button id="loop">South loop · flatbed</button><button id="express">Visitor shuttle</button></div></div><button type="button" id="openAbout" aria-haspopup="dialog">About</button><footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></footer></article></aside>
 <dialog id="about" aria-labelledby="aboutTitle">
  <div class="aboutTop">
   <h2 id="aboutTitle">About the game</h2>
@@ -83,13 +83,14 @@
   <p>© 2026 Phil Bull. The original game is licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Credit the author, indicate changes and share adaptations under the same terms for non-commercial use. <a target="_blank" rel="noopener" href="LICENSE">Full licence</a></p>
   <h3>Music and sound</h3>
   <p>Night Shift features <a target="_blank" rel="noopener" href="https://incompetech.com/music/royalty-free/index.html?Search=Search&amp;isrc=USUAN1600018">“Floating Cities”</a> by Kevin MacLeod (incompetech.com), 2016, ISRC USUAN1600018. Licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Converted to mono MP3 at 64 kbps and played with volume adjustments, fades and looping. <a target="_blank" rel="noopener" href="licenses/cc-by-4.0.txt">Licence text</a></p>
-  <p>Five original music loops were generated for the game using OpenAI’s Sound tool, then edited for looping, levelled and encoded as MP3s.</p>
+  <p>OpenAI Sound generated five original loops and the Lovell repairs score for the game. The tracks were levelled and encoded as MP3s.</p>
   <dl class="tracks">
    <dt>Free Drive and Alien toys</dt><dd>alien.mp3</dd>
    <dt>Bearing run</dt><dd>bearing.mp3</dd>
    <dt>Falcon watch</dt><dd>falcon.mp3</dd>
    <dt>VIP visit</dt><dd>vip.mp3</dd>
    <dt>The getaway</dt><dd>chase.mp3</dd>
+   <dt data-r="title">Lovell repairs</dt><dd>repairs.mp3</dd>
    <dt>Night Shift</dt><dd>night.mp3</dd>
   </dl>
   <p>The game synthesises the cart motor, radio beeps and other effects with Web Audio.</p>
@@ -105,4 +106,9 @@
   <p>Third-party materials retain their own licences. Names and marks belong to their respective owners. No endorsement is implied.</p>
  </div>
 </dialog>
-<script src="three.js"></script><script src="soft.js"></script><script src="game.js"></script></body></html>
+<section id="repair" hidden>
+<header><b id="repairName" data-r="title"></b><div id="teaStatus" hidden><span data-r="tea"></span><strong id="teaLeft" role="timer"></strong></div><span id="unfixed"></span><strong id="repairTime"></strong><strong id="repairScore"></strong><button id="repairMute">♫</button><button id="rPause" data-r="pause"></button><button id="rExit" data-r="exit"></button></header>
+<div id="steel"><canvas id="lattice"></canvas><div id="repairSheet"><div><small data-r="kicker"></small><h2 id="repairTitle"></h2><p id="repairCopy"></p><button id="rStart"></button></div></div></div>
+<div id="toolDeck"><span class="stick" id="repairStick"><i></i></span><div id="tools"></div><div id="repairReadout"><strong id="defect"></strong><span id="action"></span><progress id="work" max="1" value="0"></progress></div><button id="useTool" data-r="hold"></button></div>
+</section>
+<script src="controls.js?v=3.6"></script><script src="repairs.js?v=3.8"></script><script src="three.js"></script><script src="soft.js"></script><script src="game.js?v=3.6"></script></body></html>

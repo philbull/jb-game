@@ -17,7 +17,7 @@ const teaBay={east:147.94,north:-46.97,heading:.351};
 let splatEnd=0;
 let teaWait=0,teaUntil=0,served=false,teaHint='',mug,routeLength=0;
 function teaStop(){
- controlBay();
+ controlBay();repairParking();
  const b=group(scene,teaBay.east,.079,-teaBay.north);b.rotation.y=-teaBay.heading;
  const ink=0x133d42,paint=plain(0xfff3be);
  box(b,0x367f71,0,-.032,0,3.86,.12,5.6);
@@ -26,14 +26,19 @@ function teaStop(){
   box(b,paint,0,.044,2.71*side,3.75,.025,.11);
   box(b,ink,side*1.17,1.09,-2.99,.09,2.32,.09)
  }
- label(b,'STAFF ONLY',3.38,.75,0,.066,-.32,'#367f71','#fff7cc',73).rotation.x=-PI/2;
+ label(b,uiText('signs.staffOnly'),3.38,.75,0,.066,-.32,'#367f71','#fff7cc',73).rotation.x=-PI/2;
  box(b,ink,0,2.18,-2.99,3.35,1.28,.115);
- label(b,'STAFF ONLY',3.2,.59,0,2.43,-2.92,'#133d42','#fff9da',74);
- label(b,'TEA  /  3 SEC',3.18,.47,0,1.86,-2.92,'#ffcf46','#133d42',56);
+ label(b,uiText('signs.staffOnly'),3.2,.59,0,2.43,-2.92,'#133d42','#fff9da',74);
+ label(b,uiText('signs.teaSec'),3.18,.47,0,1.86,-2.92,'#ffcf46','#133d42',56);
  for(let side of [-1,1])box(b,paint,side*.245,.065,1.56,.7,.02,.14).rotation.y=-side*.58;
 }
 function resetTea(){teaWait=teaUntil=0;served=false;teaHint=''}
 function teaActive(){return trafficTime<teaUntil}
+function showTeaSteam(){
+ const steam=$('steam');
+ steam.hidden=true;void steam.offsetWidth;steam.hidden=false;
+ steam.onanimationend=e=>{if(e.target===steam)steam.hidden=true}
+}
 function updateTea(dt){
  const [u,w]=across(teaBay,x,y),inside=abs(u)<=1.89&&abs(w)<=2.76;
  teaHint='';
@@ -42,11 +47,10 @@ function updateTea(dt){
  if(inside&&!served){
   teaWait+=dt;
   if(teaWait>=3-1e-8){
-   $('steam').hidden=false;
-   $('steam').onanimationend=e=>{if(e.target===$('steam'))$('steam').hidden=true};
-   served=true;teaUntil=trafficTime+30;teaWait=0;beep(715);beep(970,.16,.14);notify('Tea served!  1.5× speed')
-  }else teaHint='Brewing tea · '+(Math.ceil((3-teaWait)*10)/10).toFixed(1)+' s'
- }else if(!served&&hypot(u,w)<11)teaHint='Tea stop · 3 s in the green bay'
+   showTeaSteam();
+   served=true;teaUntil=trafficTime+30;teaWait=0;beep(715);beep(970,.16,.14);notify(uiText('driving.teaServedSpeed'))
+  }else teaHint=uiText('driving.brewing',{n:(Math.ceil((3-teaWait)*10)/10).toFixed(1)})
+ }else if(!served&&hypot(u,w)<11)teaHint=uiText('driving.teaStopSInThe')
 }
 const homeBay={east:149.9,north:-55,heading:.35,loop:true,name:'Observatory'};
 let rescue,ship,beam,pilot,lights,stars=[],waves=[],exposure=0,entered=false;
@@ -90,8 +94,8 @@ function distress(){
  $('rescueTime').hidden=!!touring;$('rescueTime').textContent=timeStr(Math.ceil(max(0,limit-elapsed)));
  for(const p of spray)p.o.visible=false;
  rescue={t:0,x,y,h};state='rescue';v=steer=exposure=0;
- cover('Cart in the pond!','The cart needs rescuing. Stay seated while we lift you out and take you back to the observatory.',false);
- $('coverId').textContent='CONTROL ROOM  /  RECOVERY';$('menu').hidden=true;
+ cover(uiText('driving.cartInThePond'),uiText('driving.theCartNeedsRescuingStay'),false);
+ $('coverId').textContent=uiText('signs.controlRoomRecovery');$('menu').hidden=true;
  beep(290,.24);beep(195,.34,.25)
 }
 function flight(dt){
@@ -127,13 +131,13 @@ function flight(dt){
   ship.visible=false;rescue=null;camH=h=homeBay.heading;locate();ground();beep(900,.16);
   $('rescueTime').hidden=true;
   if(touring)touring={...homeBay};
-  else if(elapsed>=limit){elapsed=limit;if(level===4){positionTruck();moveProfessor(0);if(elapsed>=limit)escaped()}else if(level===3)endVIP(false);else lose('Time’s up!','The mission clock ran out during the rescue.');return}
+  else if(elapsed>=limit){elapsed=limit;if(level===4){positionTruck();moveProfessor(0);if(elapsed>=limit)escaped()}else if(level===3)endVIP(false);else lose(uiText('driving.timeSUp'),uiText('driving.theMissionClockRanOut'));return}
   else{
    entered=true;if(level===3){throughGate=false;guideVIP()}
    if(level===1){if(loaded)navigate(roadToBase);else workshopRoute();}
    if(level===2){approachBase();for(const d of drops){d.t=-10;d.root.visible=false}nextDrop=elapsed+2.5}
   }
-  state='run';show();notify('Rescued · Observatory')
+  state='run';show();notify(uiText('driving.rescuedObservatory'))
  }
 }
 $('homeDrive').onclick=()=>driveFrom({...homeBay});
@@ -163,7 +167,7 @@ function blackett(){
  box(hut,frame,5.8,1.46,3.08,1.65,2.38,.15);box(hut,0x2f564b,5.8,1.42,3.17,1.45,2.26,.1);
  box(hut,glass,5.8,2.02,3.24,1.12,.71,.05);oval(hut,0xe1ba57,6.32,1.34,3.27,.07,.07,.075);
  box(hut,0x928b80,5.8,.17,3.48,2.1,.35,.99);
- label(hut,'BLACKETT’S HUT',3.35,.5,-.43,2.78,3.23,'#224242','#fff6da',55);
+ label(hut,uiText('signs.blackettSHut'),3.35,.5,-.43,2.78,3.23,'#224242','#fff6da',55);
  gravel=region(vip.gravel);
  const surf=new T.ShapeGeometry(new T.Shape(vip.gravel.map(p=>new T.Vector2(...p))));
  mesh(scene,surf,new T.MeshLambertMaterial({color:0xb7a891,side:T.DoubleSide}),0,.093,0).rotation.x=-PI/2;
@@ -218,7 +222,7 @@ function makeVIP(data){
   box(skip,yellow,0,.86,s*1.93,2.16,1.38,.15).rotation.x=s*.22;
   box(skip,0xffd343,s*1.1,1.55,0,.19,.13,4.45);
   for(let j of [-1,0,1])box(skip,0xd89100,s*1.18,.86,j*1.59,.09,1.29,.1);
-  label(skip,'RECYCLING',1.47,.34,s*1.235,.98,0,'#173f41','#ffda54',63).rotation.y=s*PI/2
+  label(skip,uiText('signs.recycling'),1.47,.34,s*1.235,.98,0,'#173f41','#ffda54',63).rotation.y=s*PI/2
  }
  tasks.forEach((key,i)=>{
   const [a,b]=vip.nodes[key],circle=mesh(missionSet,new T.RingGeometry(3.25,3.6,54),plain(0xffdb35),a,.163,-b);
@@ -259,8 +263,8 @@ function guideVIP(){
  skip.userData.zone.visible=!deposited&&remaining()>0;
  goalKey=deposited?'control':junk.find(j=>!j.taken)?.key||'skip';
  siteDirections(goalKey);
- setTarget(vip.nodes[goalKey],deposited?'Park at entrance':goalKey==='skip'?'Visitor skip':places[tasks.indexOf(goalKey)]);
- $('load').textContent=deposited?'Park the cart':'Clear-up · '+(4-remaining())+'/4'
+ setTarget(vip.nodes[goalKey],deposited?uiText('driving.parkAtEntrance'):goalKey==='skip'?uiText('driving.visitorSkip'):places[tasks.indexOf(goalKey)]);
+ $('load').textContent=deposited?uiText('driving.parkTheCart'):uiText('driving.progress',{n:4-remaining()})
 }
 function startVIP(){
  chooseVisitor();
@@ -276,12 +280,12 @@ function runVIP(){
   if(j.taken||range(...vip.nodes[j.key])>3.6)continue;
   j.taken=true;j.circle.visible=false;cart.add(j.obj);j.obj.scale.setScalar(.47);
   j.obj.position.set([-.41,.26,-.39,.35][i],[1.2,1.2,1.2,1.2][i],[.76,.78,1.27,1.28][i]);j.obj.rotation.set(0,i===1?.38:0,0);
-  beep(570);beep(920,.12,.1);notify(items[i]+' loaded');guideVIP()
+  beep(570);beep(920,.12,.1);notify(uiText('driving.loaded',{item:items[i]}));guideVIP()
  }
  if(!remaining()&&!deposited&&throughGate&&insideVisitor()&&range(...vip.nodes.skip)<4.3){
   deposited=true;
   junk.forEach(({obj},i)=>{skip.add(obj);obj.position.set((i%2-.5)*.98,1.02,(i<2?-1:1)*.83);obj.scale.setScalar(.91)});
-  notify('Skip filled · return to the entrance');beep(780);guideVIP()
+  notify(uiText('driving.skipFilledReturnToThe'));beep(780);guideVIP()
  }
  if(deposited&&range(...vip.nodes.control)<4.1&&abs(v)<.15)endVIP(true)
 }
@@ -503,7 +507,7 @@ function ending(dt){
  if(t>(victory?14.4:9.75)){
   guest.visible=false;burst.forEach(c=>c.visible=false);
   if(victory){clearVIP();complete()}
-  else lose('The VIP beat you!','The helicopter landed before the clear-up was complete. Collect all four items, empty the cart at the skip and park outside the observatory.')
+  else lose(uiText('driving.theVipBeatYou'),uiText('driving.theHelicopterLandedBeforeThe'))
  }
 }
 
@@ -533,6 +537,7 @@ async function readGameText(){
   function commit(){
    const value=lines.join('\n').trim();
    if(!value||!field)return;
+   words[section+'.'+field]=value.replaceAll('\\n','\n');
    if(section==='interface'&&Object.hasOwn(interfaceText,field))interfaceText[field]=value;
    else if(/^mission [1-5]$/.test(section)&&Object.hasOwn(fields,field))
     missions[Number(section.slice(-1))-1][fields[field]]=value;
@@ -540,7 +545,7 @@ async function readGameText(){
   for(const line of (await response.text()).split(/\r?\n/)){
    const t=line.trim();
    if(t.startsWith('#'))continue;
-   const heading=t.match(/^\[([^\]]+)\]$/),entry=t.match(/^([a-zA-Z]+)\s*=\s*(.*)$/);
+   const heading=t.match(/^\[([^\]]+)\]$/),entry=t.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*=\s*(.*)$/);
    if(heading||entry){
     commit();lines=[];field='';
     if(heading)section=heading[1].toLowerCase();
@@ -549,15 +554,20 @@ async function readGameText(){
   }
   commit()
  }catch(err){console.warn('Using built-in game text.',err)}
+ applyLabels();
  missions.forEach((m,i)=>{
   $('again'+i).lastChild.textContent=m[1];
   $('job'+i).textContent='0'+(i+1)+' · '+m[1]
  });
+ $('quickGames').hidden=!TEST_ALL_MISSIONS;
+ $('playNight').lastChild.textContent=uiText('night.nightShift');
+ $('playRepairs').lastChild.textContent=uiText('repair.title');
  $('freeNow').lastChild.textContent=interfaceText.freeDrive;
  $('switchRadio').textContent=interfaceText.start;
  $('decline').textContent=interfaceText.decline;
  $('resume').textContent=interfaceText.resume;
- $('roam').textContent=interfaceText.freeDrive
+ $('roam').textContent=interfaceText.freeDrive;
+
 }
 
 let hard=[],ponds=[],mud=[],rough=false,mired=false,bump=0,spillLimit=22,trafficTime=0;
@@ -644,6 +654,7 @@ function approachBase(){
 
 function surfaceAt(x,y){
  if(mud.some(q=>contains(q,x,y)))return 4;
+ const [i,j]=across(repairBay,x,y);if(abs(i)<=2.15&&abs(j)<=2.9)return 25;
  const [u,z]=across(scopeBay,x,y);if(abs(u)<=2&&abs(z)<=2.9)return 25;
  const radius=hypot(x,y);
  return (gravel&&contains(gravel,x,y))||(!(radius>=55.9&&radius<=62.6)&&!hard.some(([p,...holes])=>contains(p,x,y)&&!holes.some(q=>contains(q,x,y))))?14:25
@@ -686,6 +697,23 @@ function alignCab(o,pose,front,rear,z){
  o.quaternion.setFromAxisAngle(V(0,1,0),-angle)
 }
 // Night shift. The driving simulation (including its radio clock) sleeps while this panel owns input.
+const repairBay={east:-65.2,north:17.47,heading:-1.308997};
+function repairParking(){
+ const b=group(scene,repairBay.east,.16,-repairBay.north);
+ b.rotation.y=-repairBay.heading;
+ box(b,0xe39622,0,-.06,0,4.3,.12,5.8);
+ for(const side of [-1,1]){
+  box(b,0xfff5cf,2.04*side,.016,0,.11,.03,5.8);
+  box(b,0x26374a,1.64*side,1.22,-3,.10,2.5,.10)
+ }
+ box(b,0x192f46,0,2.16,-3,4,1.16,.14);
+ for(const side of [-1,1]){
+  const f=group(b,0,2.16,-3+.08*side);f.rotation.y=side<0?PI:0;
+  label(f,uiText('repair.title'),3.74,.62,0,.2,0,'#192f46','#ffca50',58);
+  label(f,uiText('repair.park'),3.42,.38,0,-.28,0,'#192f46','#ffffff',48)
+ }
+ label(b,uiText('signs.parking'),2.4,2.6,0,.039,0,'#e39622','#182e41',355).rotation.set(-PI/2,0,0)
+}
 const scopeBay={east:144.05,north:-59.35,heading:.351};
 let bayDwell=0,bayLocked=false;
 function controlBay(){
@@ -699,19 +727,20 @@ function controlBay(){
  box(p,0x173253,0,2.19,3.01,3.82,1.26,.12);
  for(let s of [-1,1]){
   const q=group(p,0,2.19,3.01+.071*s);q.rotation.y=s<0?PI:0;
-  label(q,'CONTROL ROOM',3.68,.64,0,.25,0,'#173253','#effffb',64);
-  label(q,'★  NIGHT SHIFT  ★',3.64,.43,0,-.32,0,'#81f1d2','#142b43',54)
+  label(q,uiText('signs.controlRoom'),3.68,.64,0,.25,0,'#173253','#effffb',64);
+  label(q,uiText('signs.nightShift'),3.64,.43,0,-.32,0,'#81f1d2','#142b43',54)
  }
  label(p,'P',1.72,1.84,0,.068,0,'#235593','#ffffff',327).rotation.set(-PI/2,0,PI);
 }
 function canObserve(){return state==='run' && !!touring && !stageOnAccept}
 function atScope(dt){
  if(!canObserve()){bayDwell=0;return}
- const [a,b]=across(scopeBay,x,y);
+ const service=range(repairBay.east,repairBay.north)<5;
+ const [a,b]=across(service?repairBay:scopeBay,x,y);
  if(abs(a)>2||abs(b)>2.85){bayDwell=0;bayLocked=false;return}
  if(bayLocked)return;
  bayDwell=abs(v)<.08?bayDwell+dt:0;
- if(bayDwell>=.7){bayLocked=true;night.enter()}
+ if(bayDwell>=.7){bayLocked=true;if(service)workshop.enter();else night.enter()}
 }
 const night=(()=>{
  const types=[
@@ -757,7 +786,7 @@ const night=(()=>{
   focus=next
  }
  function advance(dt){
-  const dx=+!!held.d-+!!held.a,dy=+!!held.w-+!!held.s,k=hypot(dx,dy)||1;
+  const dx=+!!held.d-+!!held.a+sticks.sky.x,dy=+!!held.w-+!!held.s+sticks.sky.y,k=max(1,hypot(dx,dy));
   // Heavy mount with a short run-up and a quicker motor brake.
   vx+=((dx/k)*72-vx)*(1-Math.exp(-dt*(dx?8:19)));
   vy+=((dy/k)*34-vy)*(1-Math.exp(-dt*(dy?8:19)));
@@ -836,7 +865,7 @@ const night=(()=>{
   for(let i=0;i<=12;i++){
    const x=left+W*i/12;
    g.fillRect(x,top+height+3,1,5);
-   if(i%2===0||width>750)g.fillText(i%3?i*30+'°':'NESWN'[i/3],x,top+height+20)
+   if(i%2===0||width>750)g.fillText(i%3?i*30+'°':uiText('night.compass')[i/3],x,top+height+20)
   }
   for(let i=0;i<=3;i++){
    const y=top+height*i/3;
@@ -954,11 +983,11 @@ const night=(()=>{
    const x=left+span*i/8;
    g.fillStyle='#8bdbd12e';g.fillRect(x,2,1,base+depth);
    if(i%(width<280?4:2)===0){
-    g.fillStyle='#b1dfdc';g.fillText(String(1300+25*i)+(i===8&&!compact?' MHz':''),x,h-4)
+    g.fillStyle='#b1dfdc';g.fillText(String(1300+25*i)+(i===8&&!compact?' '+uiText('night.frequencyUnit'):''),x,h-4)
    }
   }
   if(!compact){
-   g.fillStyle='#98cfc9';g.fillText('−5s',11,base+12);g.fillText('0s',11,base+depth);
+   g.fillStyle='#98cfc9';g.fillText(uiText('night.waterfallStart'),11,base+12);g.fillText(uiText('night.waterfallEnd'),11,base+depth);
    g.fillStyle='#8bdbd12e';g.fillRect(left,base/2,span,1)
   }
   g.beginPath();
@@ -969,14 +998,14 @@ const night=(()=>{
  function draw(){
   sky();spectrum();
   $('nightTime').textContent=timeStr(Math.ceil(max(0,length-time)));$('nightScore').textContent=score;
-  $('coords').textContent='AZ '+az.toFixed(1)+'°   /   ALT '+alt.toFixed(1)+'°';
-  $('signals').textContent=events.filter(visible).length+' ACTIVE';
-  $('specName').textContent=focus?.type===0?'RFI · No stars':focus?types[focus.type][0]:'Scanning';
-  $('recTag').textContent=focus?.rec?'● RECORDING':focus?'IN FIELD':'RECEIVER';
-  $('life').textContent=focus?(focus.end-time).toFixed(1)+' s left':'';
-  $('scopeHint').textContent=!focus?'Aim at a blue signal':focus.rec?Math.floor(focus.seconds/focus.duration*100)+'% recorded':'Press Space to record';
+  $('coords').textContent=uiText('night.coordinates',{az:az.toFixed(1),alt:alt.toFixed(1)});
+  $('signals').textContent=uiText('night.active',{n:events.filter(visible).length});
+  $('specName').textContent=focus?.type===0?uiText('night.rfiNoStars'):focus?types[focus.type][0]:uiText('night.scanning');
+  $('recTag').textContent=focus?.rec?uiText('night.recordingAlt'):focus?uiText('night.inField'):uiText('night.receiver');
+  $('life').textContent=focus?uiText('night.remaining',{n:(focus.end-time).toFixed(1)}):'';
+  $('scopeHint').textContent=!focus?uiText('night.aimAtABlueSignal'):focus.rec?uiText('night.percent',{n:Math.floor(focus.seconds/focus.duration*100)}):uiText('night.recordHint');
   $('record').disabled=!focus||phase!=='live';$('record').classList.toggle('live',!!focus?.rec);
-  $('record').innerHTML=focus?.rec?'● &nbsp; Recording…':'● &nbsp; Record <kbd>Space</kbd>';
+  $('record').textContent='●  '+uiText(focus?.rec?'night.recording':'night.record');
   const meter=$('meter');meter.firstElementChild.style.width=(focus?100*focus.seconds/focus.duration:0)+'%';
   Array.from(meter.children).slice(1).forEach((i,k)=>{i.hidden=focus?.type===0;i.classList.toggle('earned',!!focus&&focus.stars>k)})
  }
@@ -993,7 +1022,7 @@ const night=(()=>{
   $('ui').style.visibility='hidden';$('night').hidden=false;
   try{bestStars=+localStorage.getItem('jb-night-best')||0}catch{}
   draw();
-  panel('Catch the signals','Use <b>arrows or WASD</b> to steer the red circle over a blue star. Press <b>Space</b> once to record. Stay on target as the blue ring runs down.<p>Record more than <em>10% for ★</em>, <em>25% for ★★</em> or <em>50% for ★★★</em>. Radio interference (RFI) earns no stars. Two alien signals appear each round.</p>The waterfall shows the last five seconds. New samples appear at the bottom.','Start observing')
+  panel(uiText('night.intro'),safeText(uiText('night.instructions')),uiText('night.start'))
  }
  let returnIn=0;
  function start(){
@@ -1010,23 +1039,24 @@ const night=(()=>{
   soundtrack.night(false);phase='done';held={};focus=null;time=length;draw();
   let rows=types.map(([name],k)=>{
    const matched=events.filter(e=>e.type===k);
-   if(k===0)return '<div class="row"><span>'+name+'</span><span>Unscored</span></div>';
-   return '<div class="row"><span>'+name+'</span><span>'+matched.filter(e=>e.stars).length+' / '+matched.length+' scored &nbsp; <em>★ '+matched.reduce((n,e)=>n+e.stars,0)+'</em></span></div>'
+   const detail=k===0?safeText(uiText('night.unscored')):safeText(uiText('night.scored',{n:matched.filter(e=>e.stars).length,total:matched.length}))+' <em>★ '+matched.reduce((n,e)=>n+e.stars,0)+'</em>';
+   return '<div class="row"><span>'+safeText(name)+'</span><span>'+detail+'</span></div>'
   }).join('');
   bestStars=max(bestStars,score);try{localStorage.setItem('jb-night-best',bestStars)}catch{}
   beep(530);beep(750,.16,.14);beep(980,.22,.3);
   returnIn=8;
-  panel(score+(score===1?' star':' stars'),'Personal best &nbsp; <em>★ '+bestStars+'</em>'+rows+'<p>Drive out and park again to play another round.</p>','Back to cart · 8 s')
+  panel(uiText(score===1?'night.one':'night.result',{n:score}),safeText(uiText('night.best'))+' <em>★ '+bestStars+'</em>'+rows+'<p>'+safeText(uiText('night.again'))+'</p>',uiText('night.return',{n:8}))
  }
  function pauseNight(){
+  resetSticks();
   if(phase==='paused')return start();
   if(phase!=='live')return;
-  soundtrack.night(false);phase='paused';held={};panel('Observing paused','Your telescope and all active signals are paused.','Resume')
+  soundtrack.night(false);phase='paused';held={};panel(uiText('night.paused'),safeText(uiText('night.pauseBody')),interfaceText.resume)
  }
  function exit(){
   if(state!=='night')return;
   if(pending)clockDelay+=performance.now()-saved;
-  soundtrack.night(false);$('night').hidden=true;held={};phase='idle';state='run';bayLocked=true;show();notify('Back at the observatory')
+  soundtrack.night(false);$('night').hidden=true;held={};phase='idle';state='run';bayLocked=true;show();notify(uiText('night.backAtTheObservatory'))
  }
  function keyNight(e,on){
   let k=e.key.toLowerCase();k=inputs[k]||k;
@@ -1044,7 +1074,7 @@ const night=(()=>{
   if(phase==='done'){
    returnIn-=dt;
    if(returnIn<=0)return exit();
-   $('nightGo').textContent='Back to cart · '+Math.ceil(returnIn)+' s';
+   $('nightGo').textContent=uiText('night.return',{n:Math.ceil(returnIn)});
    return
   }
   if(phase!=='live')return;
@@ -1054,13 +1084,9 @@ const night=(()=>{
  }
  $('nightGo').onclick=start;$('nightExit').onclick=$('backCart').onclick=exit;
  $('nPause').onclick=pauseNight;$('record').onclick=record;
- for(let b of document.querySelectorAll('[data-slew]')){
-  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[b.dataset.slew]=true};
-  b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>held[b.dataset.slew]=false
- }
  window.addEventListener('blur',()=>{if(state==='night'&&phase==='live')pauseNight()});
  window.addEventListener('resize',()=>{if(state==='night')draw()});
- return {enter,frame,keyNight}
+ return {enter,frame,keyNight,types}
 })();
 
 function initJobs(data){
@@ -1205,7 +1231,7 @@ function setTarget(p,name){
  $('place').textContent=name;
  if(!navLabel)return;
  firstLabel.visible=level===0&&toysAboard;navLabel.visible=!firstLabel.visible;
- const txt=level===0?'LOAD':level===3?(deposited?'PARK':goalKey==='skip'?'SKIP':'GET'):level===1?(loaded?'BASE':'LOAD'):(landed?'HERE':'NEXT');
+ const txt=level===0?uiText('signs.load'):level===3?(deposited?uiText('signs.park'):goalKey==='skip'?uiText('signs.skip'):uiText('signs.get')):level===1?(loaded?uiText('signs.base'):uiText('signs.load')):(landed?uiText('signs.here'):uiText('signs.next'));
  if(navLabel.name!==txt){
   navLabel.name=txt;let tex=navLabel.material.map,ctx=tex.image.getContext('2d');
   ctx.fillStyle='#ffc52d';ctx.fillRect(0,0,512,tex.image.height);ctx.fillStyle='#182e40';ctx.fillText(txt,256,tex.image.height/2);
@@ -1270,7 +1296,7 @@ function buildRed(){
   const c=o.material.color.getHex();
   if([0x009891,0x2cd2bc,0xffb427,0xffcf4d].includes(c))o.material=mat(c===0x009891?0xe01320:0xff2933)
  });
- label(p,'PROF',.61,.175,0,.67,1.285,'#ffca3f','#192837',112);
+ label(p,uiText('signs.prof'),.61,.175,0,.67,1.285,'#ffca3f','#192837',112);
  box(p,0x273647,0,1.37,.91,.87,.38,.52);
  for(let k of [-1,1])box(p,0xedb139,k*.31,1.37,.91,.055,.395,.55);
  cyl(p,0x79dbe4,0,1.59,.9,.16,.09);
@@ -1408,7 +1434,7 @@ function throwRelic(lo){
  const a=professor.rotation.y;
  o.x=target[0]+1.52*sin(a);o.y=target[1]-1.52*cos(a);
  o.dx=p.X-o.x;o.dy=p.Y-o.y;o.yaw=a;o.born=elapsed;o.root.visible=true;
- if(range(o.x,o.y)<38){beep(410,.085);notify('Watch out!  ·  '+relicNames[o.i])}
+ if(range(o.x,o.y)<38){beep(410,.085);notify(uiText('driving.watch',{item:relicNames[o.i]}))}
  scheduleThrow()
 }
 function updateRelics(lo){
@@ -1491,7 +1517,7 @@ function captureCheck(dt){
  captureArc.geometry.setDrawRange(0,6*Math.floor(120*min(1,heldFor/3)));
  if(heldFor>=3-1e-8)complete()
 }
-function escaped(){lose('The professor got away!','The red cart reached Blackett’s Hut with the receiver. Cut ahead at the bends or grab tea for a speed boost.')}
+function escaped(){lose(uiText('driving.theProfessorGotAway'),uiText('driving.theRedCartReachedBlackett'))}
 // Disable for release to restore sequential unlocks and progress writes.
 const TEST_ALL_MISSIONS=true;
 const availableJob=i=>TEST_ALL_MISSIONS||!!(started&(1<<i));
@@ -1504,6 +1530,7 @@ function refreshMenu(){
  $('select').hidden=!started&&!TEST_ALL_MISSIONS;$('history').hidden=!started&&!TEST_ALL_MISSIONS
 }
 function closeList(){
+ resetSticks();
  if(state!=='replays')return;
  $('replays').hidden=true;$('history').setAttribute('aria-expanded','false');
  state=returnState;last=performance.now();if(pending)clockDelay+=last-menuAt;
@@ -1512,7 +1539,7 @@ function closeList(){
 $('history').onclick=()=>{
  if(state==='replays')return closeList();
  if(!['run','ready'].includes(state))return;
- returnState=state;menuAt=performance.now();state='replays';keys={};
+ resetSticks();returnState=state;menuAt=performance.now();state='replays';keys={};
  if(gain)gain.gain.value=0;
  refreshMenu();$('replays').hidden=false;$('history').setAttribute('aria-expanded','true')
 };
@@ -1520,6 +1547,14 @@ window.addEventListener('pointerdown',e=>{
  if(state==='replays'&&!$('replays').contains(e.target)&&!$('history').contains(e.target))closeList()
 });
 for(let i=0;i<missions.length;i++)$('again'+i).onclick=()=>{closeList();requestJob(i)};
+function quickGame(game){
+ if(!TEST_ALL_MISSIONS||state!=='replays')return;
+ closeList();
+ if(!canObserve())instantFree();
+ game.enter()
+}
+$('playNight').onclick=()=>quickGame(night);
+$('playRepairs').onclick=()=>quickGame(workshop);
 function clearVIP(){
  if(guest)guest.visible=false;
  clearRelics();
@@ -1542,10 +1577,10 @@ function setMission(){
  if(level===0){
   if(!entered)navigate(baseRoute.slice(0,1-shopRoute.length));
   else siteDirections('control');
-  setTarget(vip.nodes.control,'Observatory entrance')
+  setTarget(vip.nodes.control,uiText('driving.observatoryEntrance'))
  }
  if(level===1){
-  workshopRoute();setTarget(haul[pickupIndex()],'Telescope workshop');
+  workshopRoute();setTarget(haul[pickupIndex()],uiText('driving.telescopeWorkshop'));
   cargo.position.set(target[0],.38,-target[1]);cargo.rotation.set(0,.68,0)
  }
  if(level===2){
@@ -1567,11 +1602,11 @@ const alienIcon=$('badge').innerHTML;
 function requestJob(n){if(n>=0&&n<missions.length&&availableJob(n)){level=n;briefing()}}
 for(let i=0;i<missions.length;i++)$('job'+i).onclick=()=>requestJob(i);
 $('limiter').onclick=()=>{if(state==='run'&&loaded){limiter=!limiter;beep(limiter?700:380)}};
-let playerReady=false,player='Driver',pending=false,stageOnAccept=false,driveAt=0;
+let playerReady=false,player=uiText('driving.driver'),pending=false,stageOnAccept=false,driveAt=0;
 function welcome(){
  briefing();state='welcome';$('radio').hidden=true;$('cover').hidden=false;
- $('menu').hidden=true;$('welcome').hidden=false;$('coverId').textContent='WELCOME  /  CART 01';
- $('heading').textContent='Jodrell Bank: Mission Control';
+ $('menu').hidden=true;$('welcome').hidden=false;$('coverId').textContent=uiText('signs.welcomeCart');
+ $('heading').textContent=uiText('driving.jodrellBankMissionControl');
  $('copy').textContent=interfaceText.welcome;
  $('driverName').focus()
 }
@@ -1594,7 +1629,7 @@ $('driverName').onkeydown=e=>{
 };
 function roam(){
  if(state!=='standby')return;
- touring={east:x,north:y,heading:h,loop:true,name:'Between calls'};
+ touring={east:x,north:y,heading:h,loop:true,name:uiText('driving.betweenCalls')};
  loaded=limiter=false;toys.visible=cargo.visible=birdZone.visible=nests.visible=false;
  state='run';v=steer=0;show()
 }
@@ -1620,8 +1655,8 @@ function callText(){
  if(level===4&&!trail)trail=chasePath();
  const secs=level===4?Math.ceil(trail[trail.length-1].t-lead):duration;
  $('caller').textContent=fillTextFields(who);$('callTitle').textContent=title;
- $('jobId').textContent='MISSION 0'+(level+1)+'  /  '+secs+' SECONDS';
- $('message').textContent='“'+fillTextFields(message)+'”';
+ $('jobId').textContent=uiText('driving.brief',{n:level+1,seconds:secs});
+ $('message').textContent=uiText('driving.radio',{message:fillTextFields(message)});
  $('tipText').textContent=fillTextFields(tip);$('tipIcon').textContent=icon;
  $('accept').textContent=interfaceText.accept
 }
@@ -1631,7 +1666,7 @@ function complete(){
  if(level===0){
   const record=!best||elapsed<best;
   if(record){best=elapsed;try{localStorage.setItem('jb-time-fenced',best)}catch{}}
-  values.record=record?'New personal best!':'Best time '+best.toFixed(1)+' s.'
+  values.record=record?uiText('driving.newPersonalBest'):uiText('driving.best',{n:best.toFixed(1)})
  }
  if(level===4)values.professor=profNames[chasePilot];
  cover(fillTextFields(missions[level][6],values),fillTextFields(missions[level][7],values),false);
@@ -1639,7 +1674,7 @@ function complete(){
  if(level<4){
   state='standby';driveAt=performance.now()+2800;scheduleCall(level+1);
   $('menu').hidden=true;$('roam').hidden=false;
- }else $('restart').textContent='Play again'
+ }else $('restart').textContent=uiText('driving.playAgain')
 }
 function lose(msg,why){
  reason=why;state='lost';beep(140,.45);
@@ -1660,7 +1695,7 @@ function updateBird(dt){
   wing.rotation.set(.13*fold,-j*1.48*fold,j*((1-fold)*(.26+.49*sin(phase*10))-.19*fold),'YXZ')
  }
  gate.userData.marker.position.y=landed?5.9:5.4;
- setTarget([px,py],landed?'Capture':'Next perch');
+ setTarget([px,py],landed?uiText('driving.captureAlt'):uiText('driving.nextPerch'));
  ring.material.color.setHex(landed?0x54ff87:0xffcf34);gate.children[1].material.color.copy(ring.material.color);
  if(!dt)return;
  if(route!==circuit&&hypot(x,y)<64)navigate(circuit);
@@ -1697,13 +1732,13 @@ function updateMission(dt){
   if(!entered||range(...target)>=4.5||abs(v)>=.9)return;
   if(toysAboard){toys.visible=false;complete();return}
   toyPickup.visible=false;toysAboard=toys.visible=true;
-  navigate(shopRoute);setTarget(vip.nodes.gift,'Gift shop');
-  $('load').textContent='Toys aboard';notify('Toys loaded · Head to the gift shop');
+  navigate(shopRoute);setTarget(vip.nodes.gift,uiText('driving.giftShop'));
+  $('load').textContent=uiText('driving.toysAboard');notify(uiText('driving.toysLoadedHeadToThe'));
   beep(570);beep(920,.12,.1);return
  }
  if(level===2){updateBird(dt);return}
  if(!loaded&&range(...target)<4.5&&abs(v)<.9){
-  loaded=true;navigate(haul.slice(pickupIndex()));setTarget(haul.at(-1),'Lovell base');notify('Bearing loaded · limit 22 mph');beep(740)
+  loaded=true;navigate(haul.slice(pickupIndex()));setTarget(haul.at(-1),uiText('driving.lovellBase'));notify(uiText('driving.bearingLoadedLimitMph'));beep(740)
  }else if(loaded){
   spillLimit=rough?9:22;
   if(rough&&abs(v)>9*MPH){
@@ -1770,7 +1805,7 @@ function car(){
  toys=group(p,0,1.17,.929);
  box(toys,0xc88843,0,.19,0,1.29,.394,.595);box(toys,0xeab471,0,.211,.298,1.285,.338,.024);
  box(toys,0x8b522c,0,.39,0,1.23,.016,.526);box(toys,0xffd49b,0,.384,.292,1.32,.051,.053);
- label(toys,'ALIEN TOYS',.662,.172,0,.208,.315,'#fff3c6','#153444',80);
+ label(toys,uiText('signs.alienToys'),.662,.172,0,.208,.315,'#fff3c6','#153444',80);
  for(let i of [-1,1])box(toys,0xbb6d31,i*.498,.20,.319,.061,.37,.009)
  for(let i of [-1,0,1]){
   let a=group(toys,i*.389,i===0?.6:.54,.027);a.rotation.z=-i*.22;
@@ -1916,7 +1951,7 @@ function makeTraffic(path){
  }
  for(let j=0;j<4;j++)box(p,steel,0,1.427+j*.251,-.507,1.83,.054,.052);
  label(p,'JB  11',.565,.149,0,.658,2.59,'#ffd347','#122432',98);
- label(p,'JODRELL BANK',1.433,.271,0,1.127,2.59,'#dde5e3','#143644',60);
+ label(p,uiText('signs.jodrellBank'),1.433,.271,0,1.127,2.59,'#dde5e3','#143644',60);
  for(let z of [-1.652,1.688])tyres(p,.832,z,.405,true);
  positionTruck()
 }
@@ -1959,12 +1994,12 @@ function trafficContact(){
    if(!hit(X,Y)&&!blockedByArm(X,Y)&&visitorSide(X,Y)===insideVisitor()){x=X;y=Y;break}
   }
  }
- if(elapsed>=nextHorn){notify('Flatbed · give way');beep(210,.22);nextHorn=elapsed+1.8}
+ if(elapsed>=nextHorn){notify(uiText('driving.flatbedGiveWay'));beep(210,.22);nextHorn=elapsed+1.8}
  v=0
 }
 $('loop').onclick=()=>{
  const start=atStation(249);
- driveFrom({...start,name:'South loop',loop:true})
+ driveFrom({...start,name:uiText('driving.southLoop'),loop:true})
 };
 
 // A few small grazing groups on the grass east of the observatory.
@@ -2027,7 +2062,7 @@ function sheepContact(X,Y,fromX,fromY,heading,npc){
   const side=max(0,abs(dx*cos(heading)-dy*sin(heading))-.8),end=max(0,abs(dx*sin(heading)+dy*cos(heading))-1.31);
   if(hypot(side,end)>.68*q.scale||hypot(dx,dy)>=hypot(q.root.position.x-fromX,-q.root.position.z-fromY))continue;
   if(npc)return true;
-  if(!q.alert){notify('Mind the sheep!');beep(185,.09)}
+  if(!q.alert){notify(uiText('driving.mindTheSheep'));beep(185,.09)}
   q.alert=1.35;v=-Math.sign(v)*min(abs(v)*.22,1.35);return true
  }
  return false
@@ -2048,9 +2083,9 @@ function landscape(){
  }
  // Survey coordinates in metres. Face each board towards arriving carts.
  const signs=[
-  [99,-29,'OBSERVATORY',.68],
-  [77.3,106.2,'STAR PAVILION',.12],
-  [152.3,141.7,'GIFT SHOP',-1.49,'Planet Pavilion']
+  [99,-29,uiText('signs.observatory'),.68],
+  [77.3,106.2,uiText('signs.starPavilion'),.12],
+  [152.3,141.7,uiText('signs.giftShop'),-1.49,uiText('driving.planetPavilion')]
  ];
  for(let [x,y,txt,ang,venue] of signs){
   let o=group(scene,x,0,-y);o.rotation.y=ang;
@@ -2068,7 +2103,7 @@ function landscape(){
  mesh(gate,new T.CircleGeometry(4.12,60),new T.MeshBasicMaterial({color:0xffdb43,transparent:true,opacity:.45}),0,-.003,0).rotation.x=-PI/2;
  let marker=group(gate,0,4,0);gate.userData.marker=marker;
  let diamond=box(marker,0xffc52d,0,0,0,1.54,1.54,.19);diamond.rotation.z=PI/4;
- label(marker,'SHOP',1.47,.5,0,0,.11,'#ffc52d','#182e40',129);
+ label(marker,uiText('signs.shop'),1.47,.5,0,0,.11,'#ffc52d','#182e40',129);
  let p=mesh(marker,new T.ConeGeometry(.41,.59,4),plain(0xffcb29),0,-1.57,0);p.rotation.z=PI;
 }
 let state='loading',prior,keys={},x=149.9,y=-55,h=.35,camH=h,v=0,steer=0,elapsed=0,best=0,index=0,near=0,now=0,toastT=0,muted=false,audio,osc,gain;
@@ -2174,7 +2209,7 @@ function updateArms(dt){
   else if(g.lift>0)g.raised=true;
   if(old!==g.lift)displayArm(g);
   if(abs(u)<3.6&&dist<13){
-   armHint=g.lift===1?'Gate open':g.lift>0?'Barrier moving…':g.wait?'Wait · '+(Math.ceil((3-g.wait)*10)/10).toFixed(1)+' s':nearby?'Stop for 3 seconds':dist>5.5?'Stop at the barrier':'Pull up to the arm'
+   armHint=g.lift===1?uiText('driving.gateOpen'):g.lift>0?uiText('driving.barrierMoving'):g.wait?uiText('driving.gateWait',{n:(Math.ceil((3-g.wait)*10)/10).toFixed(1)}):nearby?uiText('driving.stopForSeconds'):dist>5.5?uiText('driving.stopAtTheBarrier'):uiText('driving.pullUpToTheArm')
   }
  }
 }
@@ -2184,48 +2219,67 @@ function instantFree(){
  clearVIP();loaded=limiter=false;exposure=0;
  toys.visible=cargo.visible=nests.visible=birdZone.visible=false;
  $('limiter').hidden=true;$('mph').style.color='';
- touring={east:x,north:y,heading:h,name:'Exploring',loop:true};
- navigate(baseRoute);ground();state='run';show();notify('Free Drive')
+ touring={east:x,north:y,heading:h,name:uiText('driving.exploring'),loop:true};
+ navigate(baseRoute);ground();state='run';show();notify(uiText('driving.freeDrive'))
 }
 $('freeNow').onclick=$('decline').onclick=instantFree;
 function driveFrom(g){
- pending=stageOnAccept=false;
+ // Visiting a mini-game from free drive preserves any upcoming call.
+ if(pending && (g.repair||g.control) && state==='paused' && touring)
+  clockDelay+=performance.now()-pauseAt;
+ else pending=false;
+ stageOnAccept=false;
  bayDwell=0;bayLocked=false;
  clearVIP();
  if(birdZone){nests.visible=birdZone.visible=cargo.visible=toys.visible=false;$('splat').hidden=true;navigate(baseRoute);loaded=false;$('limiter').hidden=true}
  exposure=0;trafficTime=0;touring=g;resetTea();resetArms();state='ready';v=steer=elapsed=toastT=0;h=camH=g.heading;
  nextHorn=0;let offset=g.loop?0:13;x=g.east-offset*sin(h);y=g.north-offset*cos(h);locate();show()
 }
-$('express').onclick=()=>driveFrom({...shuttleAt(94),loop:true,name:'Visitor shuttle'});
-$('observatory').onclick=()=>driveFrom({east:146.8,north:-68.7,heading:-.31,name:'Control Room',loop:true});
+$('express').onclick=()=>driveFrom({...shuttleAt(94),loop:true,shuttle:true,name:uiText('driving.visitorShuttle')});
+$('repairs').onclick=()=>driveFrom({east:repairBay.east-8*sin(repairBay.heading),north:repairBay.north-8*cos(repairBay.heading),heading:repairBay.heading,loop:true,name:uiText('repair.title'),repair:true});
+$('observatory').onclick=()=>driveFrom({east:146.8,north:-68.7,heading:-.31, control:true,name:uiText('driving.controlRoom'),loop:true});
 $('south').onclick=()=>driveFrom(crossings[0]);
 $('visitor').onclick=()=>driveFrom(crossings[1]);
 resetArms();
 function notify(txt){$('notice').textContent=txt;toastT=now+1.8}
 // Music and countryside ambience have an independent mix, separate from the cart and radio.
 const soundtrack=(()=>{
- const urls=['alien.mp3','bearing.mp3','falcon.mp3','vip.mp3','chase.mp3','night.mp3'];
+ const urls=['alien.mp3','bearing.mp3','falcon.mp3','vip.mp3','chase.mp3','night.mp3','repairs.mp3'];
  let ctx,voice,pendingTrack=-1,serial=0,off=false,observing=false;
+ let player=null,failed=false,loading=false;
  const positions=[],cache=new Map();
  try{off=localStorage.getItem('jb-music')==='off'}catch{}
 
  function paint(){
-  for(const id of ['music','nightMute']){
-   const el=$(id);el.textContent=off?'♩×':'♫';el.title=off?'Enable soundtrack (N)':'Mute soundtrack (N)';
+  for(const id of ['music','nightMute','repairMute']){
+   const el=$(id);el.textContent=off?'♩×':failed?'♫ ↻':loading?'♫…':'♫';
+   el.title=failed?uiText('driving.retryMusic'):off?uiText('driving.enableSoundtrackN'):uiText('driving.muteSoundtrackN');
    el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',String(!off))
   }
  }
  function unlock(){
-  if(!window.AudioContext)return;
-  try{ctx??=new window.AudioContext();if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch{}
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  try{
+   if(!ctx||ctx.state==='closed'){
+    ctx=new Context();
+    ctx.onstatechange=()=>{if(ctx.state==='running'&&!player)sync()}
+   }
+   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{})
+  }catch{}
  }
  function wanted(){
   if(off||document.hidden)return -1;
+  if(state==='repair')return workshop.musicTime()===null?-1:6;
   if(state==='night')return observing?5:-1;
   if(['run','ready','rescue','landing','rolling'].includes(state))return touring?0:level;
   return -1
  }
  function fade(){
+  if(player){
+   positions[player.index]=player.currentTime;
+   player.pause();player.removeAttribute('src');player.load();player=null
+  }
   if(!voice)return;
   const {src,vol,index,at,offset}=voice,t=ctx.currentTime;
   positions[index]=(offset+Math.max(0,t-at))%src.buffer.duration;
@@ -2233,43 +2287,118 @@ const soundtrack=(()=>{
   vol.gain.setValueAtTime(vol.gain.value,t);vol.gain.linearRampToValueAtTime(0,t+.42);
   src.stop(t+.45);voice=null
  }
- async function fetchBuffer(i){
-  const response=await fetch(urls[i]);
-  if(!response.ok)throw Error('Audio unavailable');
-  const raw=await response.arrayBuffer();
-  return ctx.decodeAudioData(raw)
+ // Repeat one 116 BPM bar with a short crossfade. This supplies the extra
+ // source time needed by the final sprint without cutting off the ending.
+ const extraBar=240/116;
+ function extendRepairs(buffer){
+  const rate=buffer.sampleRate,extra=Math.round(extraBar*rate);
+  const cut=Math.round(102*rate),fade=Math.round(.035*rate);
+  const longer=ctx.createBuffer(buffer.numberOfChannels,buffer.length+extra,rate);
+  for(let i=0;i<buffer.numberOfChannels;i++){
+   const a=buffer.getChannelData(i),b=longer.getChannelData(i);
+   b.set(a.subarray(0,cut));
+   b.set(a.subarray(cut-extra),cut);
+   for(let j=0;j<fade;j++){
+    const u=.5-.5*Math.cos(Math.PI*j/fade);
+    b[cut+j]=a[cut+j]*(1-u)+b[cut+j]*u
+   }
+  }
+  return longer
+ }
+ async function fetchBuffer(i,attempt){
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
+  try{
+   const response=await fetch(urls[i],{signal:abort.signal,cache:attempt?'reload':'default'});
+   if(!response.ok)throw Error('Audio unavailable');
+   const decoded=await ctx.decodeAudioData(await response.arrayBuffer());
+   return i===6?extendRepairs(decoded):decoded
+  }finally{clearTimeout(timer)}
+ }
+ function problem(id){
+  if(id!==serial)return;
+  fade();failed=true;loading=false;paint();
+  notify(uiText('driving.retryMusic'))
+ }
+ // Native streaming also works when local file access blocks fetch.
+ async function stream(i,id){
+  try{
+   const el=player=new Audio(urls[i]);el.index=i;
+   el.loop=i!==6;el.volume=i===5 ? .095 : .21;
+   el.currentTime=i===6?workshop.musicTime():positions[i]||0;
+   if(i===6){
+    let repeated=el.currentTime>=102;
+    const pace=()=>{
+     if(el!==player)return;
+     const t=workshop.musicTime()||0;
+     if(!repeated&&t>=102){el.currentTime=max(0,el.currentTime-extraBar);repeated=true}
+     el.playbackRate=1+2*extraBar*max(0,t-90)/900
+    };
+    const t=el.currentTime;
+    el.currentTime=t+extraBar*(max(0,t-90)/30)**2-(repeated?extraBar:0);
+    el.ontimeupdate=pace;pace()
+   }
+   el.onerror=()=>{if(player===el)problem(id)};
+   await el.play();
+   if(id===serial&&player===el){loading=false;paint()}
+  }catch{problem(id)}
  }
  async function sync(){
   const i=wanted();
-  if(!ctx||i===pendingTrack)return;
-  const id=++serial;pendingTrack=i;fade();
+  if(i===pendingTrack)return;
+  const id=++serial;pendingTrack=i;fade();failed=false;loading=i>=0;paint();
   if(i<0)return;
+  if(!ctx||ctx.state==='closed'||window.location?.protocol==='file:')return stream(i,id);
   try{
-   if(!cache.has(i))cache.set(i,fetchBuffer(i));
-   const buffer=await cache.get(i);
-   if(id!==serial||i!==wanted())return;
+   let buffer;
+   for(let attempt=0;attempt<3;attempt++){
+    if(!cache.has(i))cache.set(i,fetchBuffer(i,attempt));
+    const request=cache.get(i);
+    try{buffer=await request;break}
+    catch(error){
+     if(cache.get(i)===request)cache.delete(i);
+     if(id!==serial)return;
+     if(attempt===2)throw error;
+     await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
+     if(id!==serial)return
+    }
+   }
+   if(id!==serial)return;
+   if(i!==wanted())return sync();
+   if(ctx.state==='suspended'||ctx.state==='interrupted')return stream(i,id);
    // Bound decoded memory, especially for the full Night Shift recording.
    for(const k of cache.keys())if(cache.size>2&&k!==i)cache.delete(k);
-   const src=ctx.createBufferSource(),vol=ctx.createGain(),at=ctx.currentTime,offset=positions[i]||0;
-   src.buffer=buffer;src.loop=true;src.connect(vol);vol.connect(ctx.destination);
-   vol.gain.setValueAtTime(0,at);vol.gain.linearRampToValueAtTime(i===5?.095:.21,at+.85);
-   src.start(at,offset);voice={src,vol,index:i,at,offset}
+   const src=ctx.createBufferSource(),vol=ctx.createGain(),at=ctx.currentTime;
+   // Normal speed for 90 s, then a gentle linear increase to about 1.138×.
+   // Integrate the rate when resuming so pause and mute preserve the cue.
+   let offset=positions[i]||0;
+   if(i===6){
+    const t=workshop.musicTime(),sprint=max(0,t-90),slope=2*extraBar/(30*30);
+    offset=t+.5*slope*sprint*sprint;
+    src.playbackRate.setValueAtTime(1+slope*sprint,at+max(0,90-t));
+    src.playbackRate.linearRampToValueAtTime(1+slope*30,at+120-t)
+   }
+   src.buffer=buffer;src.loop=i!==6;src.connect(vol);vol.connect(ctx.destination);
+   vol.gain.setValueAtTime(0,at);vol.gain.linearRampToValueAtTime(i===6 ? .21 : i===5 ? .095 : .21,at+.85);
+   src.start(at,offset);voice={src,vol,index:i,at,offset};loading=false;paint()
   }catch{
    if(id!==serial)return;
    cache.delete(i);
-   notify('Music unavailable · press N twice to retry')
+   return stream(i,id)
   }
  }
  function toggle(){
-  unlock();off=!off;paint();sync();
+  unlock();
+  if(failed){pendingTrack=-1;sync();return}
+  off=!off;paint();sync();
   try{localStorage.setItem('jb-music',off?'off':'on')}catch{}
  }
- $('music').onclick=$('nightMute').onclick=toggle;
+ $('music').onclick=$('repairMute').onclick=$('nightMute').onclick=toggle;
  window.addEventListener('pointerdown',unlock);
  window.addEventListener('keydown',unlock);
- window.addEventListener('visibilitychange',sync,true);
+ window.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx)unlock();sync()},true);
+ window.addEventListener('pointerup',unlock);
  paint();
- return {sync,toggle,unlock,night(flag){observing=flag;sync()},reset(i){positions[i]=0}}
+ return {sync,toggle,unlock,paint,night(flag){observing=flag;sync()},reset(i){positions[i]=0}}
 })();
 
 function stopSound(){
@@ -2290,28 +2419,29 @@ function beep(f,t=.13,delay=0){
 function audioIcon(){$('sound').innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path d="'+(muted?'M16 9l6 6m-6 0 6-6':'M16 8q4 4 0 8m3-11q7 7 0 14')+'"/></svg>'}
 $('sound').onclick=()=>{muted=!muted;audioIcon();setupAudio();beep(610)};
 function cover(title,txt,pause){
- $('observatory').textContent=touring?'★ Night shift · Observatory':'Observatory';
+ $('observatory').textContent=touring?uiText('driving.nightShiftObservatory'):uiText('driving.observatory');
  $('homeDrive').hidden=true;$('roam').hidden=true;
- $('coverId').textContent='JODRELL BANK: MISSION CONTROL  /  0'+(level+1);$('menu').hidden=false;refreshMenu();
- keys={};$('cover').hidden=false;$('heading').textContent=title;$('copy').textContent=txt;$('resume').hidden=$('reset').hidden=!pause;$('restart').textContent=pause?'Restart mission':'Play again';$('ui').style.visibility='hidden';if(gain)gain.gain.value=0
+ $('coverId').textContent=uiText('driving.heading',{n:level+1});$('menu').hidden=false;refreshMenu();
+ keys={};$('cover').hidden=false;$('heading').textContent=title;$('copy').textContent=txt;$('resume').hidden=$('reset').hidden=!pause;$('restart').textContent=pause?uiText('driving.restartMission'):uiText('driving.playAgain');$('ui').style.visibility='hidden';if(gain)gain.gain.value=0
 }
 function show(){
+ resetSticks();
  $('homeDrive').hidden=true;$('roam').hidden=true;
  $('clock').hidden=$('dest').hidden=!!touring;
- $('mode').textContent=touring?'FREE DRIVE':'MISSION 0'+(level+1);
- $('load').textContent=touring?touring.name:level===0?(toysAboard?'Toys aboard':'Collect toys'):level===3?(deposited?'Park the cart':'Clear-up · '+(4-remaining())+'/4'):missions[level][1];
+ $('mode').textContent=touring?uiText('signs.freeDrive'):uiText('driving.mission',{n:level+1});
+ $('load').textContent=touring?touring.name:level===0?(toysAboard?uiText('driving.toysAboard'):uiText('driving.collectToys')):level===3?(deposited?uiText('driving.parkTheCart'):uiText('driving.progress',{n:4-remaining()})):missions[level][1];
  gate.visible=!touring&&!chasing();
  $('cover').hidden=true;$('ui').style.visibility='visible';keys={};last=performance.now()}
 function pause(){
  if(state==='paused'){$('resume').click();return}
  if(!['ready','run'].includes(state))return;
- pauseAt=performance.now();prior=state;state='paused';cover(touring?'Drive paused':interfaceText.pause,touring?(touring.name==='Control Room'?'Park in the blue bay to observe with Lovell.':touring.name==='Visitor shuttle'?'Watch for the 24 mph flatbed between SKA and the visitor centre.':touring.loop?'The white flatbed circles at 11 mph. Leave room for it on the bends.':'Stop beside a barrier for 3 seconds.'):(fillTextFields(missions[level][3]+'\n\n'+missions[level][4])),true)
+ pauseAt=performance.now();prior=state;state='paused';cover(touring?uiText('driving.drivePaused'):interfaceText.pause,touring?(touring.repair?uiText('repair.park'):touring.control?uiText('driving.parkInTheBlueBay'):touring.shuttle?uiText('driving.watchForTheMphFlatbed'):touring.loop?uiText('driving.theWhiteFlatbedCirclesAt'):uiText('driving.stopBesideABarrierFor')):(fillTextFields(missions[level][3]+'\n\n'+missions[level][4])),true)
 }
 $('pause').onclick=pause;$('resume').onclick=()=>{if(pending)clockDelay+=performance.now()-pauseAt;state=prior;show()};
 function recover(){
  if(state==='paused'){$('resume').click()}
  if(state!=='run'&&state!=='ready')return;
- if(touring){v=0;keys={};h=camH=h+PI;notify('Cart turned around');return}
+ if(touring){v=0;keys={};h=camH=h+PI;notify(uiText('driving.cartTurnedAround'));return}
  exposure=0;let j=-1,bestD=Infinity;
  for(let i=0;i<points.length-2;i++){
   const a=points[i].x,b=-points[i].z,d=range(a,b);
@@ -2319,7 +2449,7 @@ function recover(){
   j=i;bestD=d
  }
  if(j<0){v=0;h=camH=h+PI;return}
- x=points[j].x;y=-points[j].z;let d=points[j+2].clone().sub(points[j]);h=camH=atan2(d.x,-d.z);v=steer=0;keys={};notify('Back on the route')
+ x=points[j].x;y=-points[j].z;let d=points[j+2].clone().sub(points[j]);h=camH=atan2(d.x,-d.z);v=steer=0;keys={};notify(uiText('driving.backOnTheRoute'))
 }
 $('reset').onclick=recover;
 $('restart').onclick=briefing;
@@ -2337,6 +2467,7 @@ function key(e,on){
   if(on&&!e.repeat)soundtrack.toggle();return
  }
  if(state==='replays'){if(e.key==='Escape'&&on){e.preventDefault();closeList()}return}
+ if(state==='repair'){workshop.key(e,on);return}
  if(state==='night'){night.keyNight(e,on);return}
  if(state==='splashed'||state==='landing'||state==='rescue'||state==='welcome'||state==='brief'||state==='loading')return;
  if(state==='standby'&&on&&inputs[e.key.toLowerCase()]!=='brake'&&['w','a','s','d'].includes(inputs[e.key.toLowerCase()]||e.key.toLowerCase()))roam();
@@ -2350,10 +2481,12 @@ function key(e,on){
 }
 window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));
 window.addEventListener('blur',()=>{keys={};if(state==='run')pause()});
-for(let b of document.querySelectorAll('[data-key]')){
- b.onpointerdown=e=>{setupAudio();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true};
- b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>keys[b.dataset.key]=false
-}
+const sticks={drive:joystick('driveStick'),sky:joystick('skyStick'),repair:joystick('repairStick')};
+function resetSticks(){Object.values(sticks).forEach(s=>s.reset())}
+const workshop=createWorkshop();
+holdButton($('touchBrake'),down=>sticks.drive.stop=down);
+$('touchRecover').onclick=recover;
+window.addEventListener('blur',resetSticks);
 function locate(){
  let m=Infinity;for(let i=0;i<points.length;i++){let p=points[i],d=(x-p.x)**2+(y+p.z)**2;if(d<m){near=i;m=d}}
  index=Math.sqrt(m)
@@ -2369,14 +2502,15 @@ function cartBlock(X,Y,A,B,heading,npc){
  return ''
 }
 function step(dt){
- let forward=!!keys.w,reverse=!!keys.s;
+ const stick=sticks.drive;let forward=!!keys.w||stick.y>.05,reverse=!!keys.s||stick.y<-.05;
  if(state==='ready'&&(forward||reverse)){state='run';beep(480);beep(735,.12,.12)}
  if(state!=='run')return;
  graze(dt);
- const wasSlow=chasing()&&elapsed<slowUntil,oldCap=speedCap();trafficTime+=dt;elapsed+=dt;if(!touring&&elapsed>=limit){elapsed=limit;if(level===4){positionTruck();moveProfessor(0);if(elapsed>=limit)escaped()}else if(level===3)endVIP(false);else lose('Time’s up!',fillTextFields(missions[level][3]));return}
- let s=Number(!!keys.d)-Number(!!keys.a),a=Number(forward)-Number(reverse);
+ const wasSlow=chasing()&&elapsed<slowUntil,oldCap=speedCap();trafficTime+=dt;elapsed+=dt;if(!touring&&elapsed>=limit){elapsed=limit;if(level===4){positionTruck();moveProfessor(0);if(elapsed>=limit)escaped()}else if(level===3)endVIP(false);else lose(uiText('driving.timeSUp'),fillTextFields(missions[level][3]));return}
+ let s=clamp(Number(!!keys.d)-Number(!!keys.a)+stick.x,-1,1);
+ let a=keys.w||keys.s?Number(!!keys.w)-Number(!!keys.s):stick.y;
  steer+=(s-steer)*min(1,dt*10);
- let braking=keys.brake||(forward&&reverse);
+ let braking=stick.stop||keys.brake||(forward&&reverse);
  if(braking||!a)v=Math.sign(v)*max(0,abs(v)-dt*(braking?14:3.25));
  else v+=a*dt*(a*v<0?12:5.4);
  ground();
@@ -2395,14 +2529,14 @@ function step(dt){
  positionTruck();
  if(!touring&&level===0&&!entered){
   const g=crossings[0],[u,w]=across(g,X,Y);
-  if(w>=0&&!(g.lift===1&&abs(u)<2.5)){v=0;armHint='Enter through the south barrier';return}
+  if(w>=0&&!(g.lift===1&&abs(u)<2.5)){v=0;armHint=uiText('driving.enterThroughTheSouthBarrier');return}
   if(w>=0)entered=true
  }
  const block=cartBlock(X,Y,x,y,h,false);
  if(block==='truck')trafficContact();
  else if(block==='gate'||block==='cart')v=0;
  else if(block==='solid'){
-  if(abs(v)>1.5){beep(108);notify('Reverse or recover to rejoin the route')}
+  if(abs(v)>1.5){beep(108);notify(uiText('driving.reverseOrRecoverToRejoin'))}
   v=0
  }else if(!block){
   if(activeVIP()&&!insideVisitor()&&visitorSide(X,Y)&&crossings[1].lift===1)throughGate=true;
@@ -2436,6 +2570,12 @@ function minimap(){
  let [a,b]=pt(...target),f=min(1,174/hypot(a,b));g.beginPath();g.arc(a*f,b*f,chasing()&&f===1?radiusRed*sc:14,0,7);g.fillStyle=chasing()?'#ff162a':level===2&&landed?'#53ff8c':'#ffca35';g.fill();g.strokeStyle='#183249';g.lineWidth=6;g.stroke()}
  if(chasing())for(const o of relics)if(o.root.visible){
   g.beginPath();g.arc(...pt(o.root.position.x,-o.root.position.z),6,0,TAU);g.fillStyle='#ffae16';g.fill();g.lineWidth=3;g.strokeStyle='#49260b';g.stroke()
+ }
+ if(touring){
+  let [px,py]=pt(repairBay.east,repairBay.north),k=min(1,173/(hypot(px,py)||1));
+  g.save();g.translate(px*k,py*k);g.rotate(h);
+  g.fillStyle='#ffb52c';g.strokeStyle='#162945';g.lineWidth=4;g.beginPath();g.arc(0,0,20,0,TAU);g.fill();g.stroke();
+  g.fillStyle='#14283a';g.font='bold 27px sans-serif';g.textAlign='center';g.fillText(uiText('signs.parking'),0,10);g.restore()
  }
  let [sx,sy]=pt(scopeBay.east,scopeBay.north);
  g.save();g.translate(sx,sy);g.rotate(h);g.fillStyle='#163e9d';g.beginPath();g.arc(0,0,15,0,TAU);g.fill();
@@ -2471,10 +2611,11 @@ function tick(t){
  if(state==='splashed'){
   if(t>=splatEnd){
    $('splat').hidden=true;
-   lose('Splat!','A pigeon dropping hit your cart. Watch the red circles and change lane or brake before impact.')
+   lose(uiText('driving.splat'),uiText('driving.aPigeonDroppingHitYour'))
   }
   return
  }
+ if(state==='repair'){workshop.frame(delta);return}
  if(state==='night'){night.frame(delta);return}
  if(state==='landing'){ending(delta);return}
  if(state==='rescue'){
@@ -2487,21 +2628,21 @@ function tick(t){
  if(state==='standby'||stageOnAccept)return;
  if(state==='rolling'){
   v=0;fallTime+=delta;
-  if(fallTime>=1.22){lose('Bearing lost!',spillLimit===9?'The bearing rolled off. You stayed above 9 mph off road for too long.':'The bearing rolled off above 22 mph. Press L after loading for safe speeds.');return}
+  if(fallTime>=1.22){lose(uiText('driving.bearingLost'),spillLimit===9?uiText('driving.theBearingRolledOffYou'):uiText('driving.theBearingRolledOffAbove'));return}
  }
  if(!['run','ready','brief','rolling','welcome'].includes(state))return;
  now+=delta;let dt=min(delta,.62),N=Math.ceil(dt/.02)||1;
  if(state==='run'){if(chasing()&&delta>dt)heldFor=0;elapsed+=delta-dt;trafficTime+=delta-dt}
  for(let j=0;j<N;j++)step(dt/N);
- if(state==='splashed'||state==='landing'||state==='night')return;
+ if(state==='splashed'||state==='landing'||state==='night'||state==='repair')return;
  if(activeVIP())flyVIP();
  bearingFrame();$('limiter').hidden=!loaded||!!touring;
  if(loaded){
-  $('limiter').textContent=limiter?'Safe speed ON · L':'Limiter OFF · L';
+  $('limiter').textContent=limiter?uiText('driving.safeSpeedOnL'):uiText('driving.limiterOffL');
   $('limiter').classList.toggle('engaged',limiter)
  }
  mug.visible=teaActive();$('boost').hidden=!mug.visible;
- if(mug.visible)$('boost').textContent='☕  1.5×  ·  '+Math.ceil(teaUntil-trafficTime)+' s';
+ if(mug.visible)$('boost').textContent=uiText('driving.teaTimer',{n:Math.ceil(teaUntil-trafficTime)});
  positionTruck();
  mudSpray(dt);
  const bounce=rough&&!mired?min(1,abs(v)/3):0;
@@ -2511,40 +2652,41 @@ function tick(t){
  toys.position.y=1.17+.014*sin(now*15)*min(1,abs(v)*.33);driver.rotation.z=-steer*.065;
  let goal=range(...target);
  $('time').textContent=timeStr(Math.ceil(limit-elapsed));$('clock').classList.toggle('low',elapsed>=limit-15);
- $('mph').textContent=Math.round(abs(v)/MPH);$('gear').textContent=v<0?'R':'D';$('distance').textContent=Math.ceil(route!==circuit&&index<4&&near<points.length-3?(points.length-1-near)*routeLength/(points.length-1):goal)+' m';
- $('hint').textContent=teaHint||armHint||(touring?(state==='ready'?(touring.loop?(touring.name==='Control Room'?'Park in the blue bay':touring.name==='Visitor shuttle'?'Visitor shuttle · 24 mph':'Follow the flatbed · 11 mph'):'Stop at the barrier for 3 s'):''):state==='ready'?'Drive to start':goal<9?'Stop in the yellow circle':index>8?'Rejoin the yellow route':'');
- if(!touring&&level===0&&goal<12&&!teaHint)$('hint').textContent=toysAboard?'Stop to deliver the toys':'Stop to load the toys';
+ $('mph').textContent=Math.round(abs(v)/MPH);$('gear').textContent=uiText(v<0?'driving.reverse':'driving.forward');$('distance').textContent=uiText('driving.distance',{n:Math.ceil(route!==circuit&&index<4&&near<points.length-3?(points.length-1-near)*routeLength/(points.length-1):goal)});
+ $('hint').textContent=teaHint||armHint||(touring?(state==='ready'?(touring.repair?uiText('repair.park'):touring.loop?(touring.control?uiText('driving.parkInTheBlueBayAlt'):touring.shuttle?uiText('driving.visitorShuttleMph'):uiText('driving.followTheFlatbedMph')):uiText('driving.stopAtTheBarrierFor')):''):state==='ready'?'Drive to start':goal<9?'Stop in the yellow circle':index>8?'Rejoin the yellow route':'');
+ if(!touring&&level===0&&goal<12&&!teaHint)$('hint').textContent=toysAboard?uiText('driving.stopToDeliverTheToys'):uiText('driving.stopToLoadTheToys');
  if(activeVIP()){
-  $('hint').textContent=deposited?'Stop in the entrance circle':goalKey==='skip'?'Drive into the circle by the skip':'Collect · '+items[tasks.indexOf(goalKey)];
-  if(contains(gravel,x,y)&&goal>12)$('hint').textContent='Gravel track · '+(teaActive()?'21':'14')+' mph'
+  $('hint').textContent=deposited?uiText('driving.stopInTheEntranceCircle'):goalKey==='skip'?uiText('driving.driveIntoTheCircleBy'):uiText('driving.collect',{item:items[tasks.indexOf(goalKey)]});
+  if(contains(gravel,x,y)&&goal>12)$('hint').textContent=uiText('driving.gravel',{speed:teaActive()?21:14})
  }
  if(!touring&&level===1){
-  $('hint').textContent=state==='rolling'?'Bearing lost!':goal<12?(loaded?'Stop to unload':'Stop to load'):(loaded?(abs(v)>20*MPH&&!limiter?'Brake!  22 mph maximum':'Bearing aboard · 22 mph maximum'):'Collect the bearing');
+  $('hint').textContent=state==='rolling'?uiText('driving.bearingLost'):goal<12?(loaded?uiText('driving.stopToUnload'):uiText('driving.stopToLoad')):(loaded?(abs(v)>20*MPH&&!limiter?uiText('driving.brakeMphMaximum'):uiText('driving.bearingAboardMphMaximum')):uiText('driving.collectTheBearing'));
   $('mph').style.color=loaded&&abs(v)>(rough?9:20)*MPH?'#ff634e':''
  }else $('mph').style.color='';
  if(!touring&&level===2){
   let warning=drops.some(d=>d.t>=0&&d.t<1.63&&range(d.x,d.y)<21);
-  $('hint').textContent=warning?'Dodge the red circle!':landed?'Capture now · '+Math.ceil(birdPeriod-elapsed%birdPeriod)+' s':'Follow the falcon';
+  $('hint').textContent=warning?uiText('driving.dodgeTheRedCircle'):landed?uiText('driving.capture',{n:Math.ceil(birdPeriod-elapsed%birdPeriod)}):uiText('driving.followTheFalcon');
  }
- if(!touring&&level===2&&route!==circuit)$('hint').textContent='Follow the arrows to Lovell';
- if(rough&&level===1&&!touring&&state==='run')$('hint').textContent=loaded?'Off road · bearing limit 9 mph':'Rough ground';
+ if(!touring&&level===2&&route!==circuit)$('hint').textContent=uiText('driving.followTheArrowsToLovell');
+ if(rough&&level===1&&!touring&&state==='run')$('hint').textContent=loaded?uiText('driving.offRoadBearingLimitMph'):uiText('driving.roughGround');
  const warning=exposure>0&&state==='run'&&loaded&&!touring;
  $('hint').classList.toggle('spill',warning);
- if(warning)$('hint').textContent='Slow to 9 mph or get back on the road!';
+ if(warning)$('hint').textContent=uiText('driving.slowToMphOrGet');
  if(!touring&&!chasing()&&!warning&&route!==circuit&&near<points.length-1&&index<6&&goal>10){
   const ahead=points[min(near+3,points.length-1)];
-  if(abs(turn(atan2(ahead.x-x,-ahead.z-y)-h))>2.12)$('hint').textContent='Turn around to follow the arrows'
+  if(abs(turn(atan2(ahead.x-x,-ahead.z-y)-h))>2.12)$('hint').textContent=uiText('driving.turnAroundToFollowThe')
  }
  if(armHint&&!warning)$('hint').textContent=armHint;
- if(mired)$('hint').textContent='Mud · '+Math.round(speedCap()/MPH)+' mph';
- if(canObserve()&&!bayLocked&&range(scopeBay.east,scopeBay.north)<11&&!armHint&&!teaHint&&!warning&&!(activeVIP()&&deposited))$('hint').textContent=bayDwell?'Entering control room…':'Park in blue for Night shift';
+ if(mired)$('hint').textContent=uiText('driving.mud',{speed:Math.round(speedCap()/MPH)});
+ if(canObserve()&&!bayLocked&&range(scopeBay.east,scopeBay.north)<11&&!armHint&&!teaHint&&!warning&&!(activeVIP()&&deposited))$('hint').textContent=bayDwell?uiText('driving.enteringControlRoom'):uiText('driving.parkInBlueForNight');
+ if(canObserve()&&!bayLocked&&range(repairBay.east,repairBay.north)<17)$('hint').textContent=uiText('repair.park');
  if(chasing()){
-  $('place').textContent=profNames[chasePilot];$('distance').textContent=Math.ceil(goal)+' m';
+  $('place').textContent=profNames[chasePilot];$('distance').textContent=uiText('driving.distance',{n:Math.ceil(goal)});
   const dir=turn(atan2(target[0]-x,target[1]-y)-h);
-  $('hint').textContent=heldFor>0?'Stay close  ·  '+(Math.floor(heldFor*10)/10).toFixed(1)+' / 3.0 s':(abs(dir)<.35?'↑':abs(dir)>2.75?'↶':dir<0?'←':'→')+'  Catch the red cart';
+  $('hint').textContent=heldFor>0?uiText('driving.close',{n:(Math.floor(heldFor*10)/10).toFixed(1)}):(abs(dir)<.35?'↑':abs(dir)>2.75?'↶':dir<0?'←':'→')+'  '+uiText('driving.pursue');
  }
  $('impactTime').hidden=!(chasing()&&elapsed<slowUntil);
- if(!$('impactTime').hidden)$('impactTime').textContent=hitName+'  ·  ½ speed  ·  '+(Math.ceil((slowUntil-elapsed)*10)/10).toFixed(1)+' s';
+ if(!$('impactTime').hidden)$('impactTime').textContent=uiText('driving.alert',{item:hitName,n:(Math.ceil((slowUntil-elapsed)*10)/10).toFixed(1)});
  if(now>toastT)$('notice').textContent='';
  if(gain){gain.gain.value=muted||state!=='run'?0:.009+abs(v)*.002;osc.frequency.value=56+abs(v)*13}
  gate.userData.marker.position.y=(level===2?(landed?5.9:5.4):4)+.23*sin(now*3);gate.userData.marker.rotation.y=atan2(x-target[0],target[1]-y);
@@ -2574,4 +2716,4 @@ async function init(){
  route=data.route;trees=data.trees;blocks=data.blocks;roadLines=data.roads;
  bank(terrain);prepare();landscape();makeTraffic(data.truckPath);car();initJobs(data);$('menu').hidden=false;welcome();tick(performance.now())
 }
-init().catch(e=>{$('heading').textContent='Unable to start';$('copy').textContent=e.message+'';console.error(e)})
+init().catch(e=>{$('heading').textContent=uiText('driving.unableToStart');$('copy').textContent=e.message+'';console.error(e)})
