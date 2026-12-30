@@ -2006,7 +2006,7 @@ $('loop').onclick=()=>{
 const flock=[];
 function pasture(){
  const wool=new T.IcosahedronGeometry(1,1),black=0x30303a;
- for(const [i,[east,north]] of [[186,-53],[192,-45],[195,-63],[209,-70],[220,-64],[226,-78],[199,1],[210,-5]].entries()){
+ for(const [i,[east,north]] of [[186,-53],[192,-45],[195,-63],[209,-70],[220,-64],[226,-78],[199,1],[210,-5],[188,-27],[198,-19],[212,-29],[222,-39],[235,-54],[245,-67],[219,12],[229,4]].entries()){
   const root=group(scene,east,.045,-north),body=group(root),feet=[];
   const color=[0xfff6da,0xeee8d6,0xf9f7e9][i%3];
   function puff(o,x,y,z,w,b,d){mesh(o,wool,color,x,y,z).scale.set(w,b,d)}
@@ -2540,7 +2540,7 @@ function step(dt){
   v=0
  }else if(!block){
   if(activeVIP()&&!insideVisitor()&&visitorSide(X,Y)&&crossings[1].lift===1)throughGate=true;
-  x=X;y=Y
+  x=X;y=Y;collectPossessions()
  }
  ground();
  if(inPond(x,y)){
@@ -2714,6 +2714,6 @@ async function init(){
  scene.add(new T.HemisphereLight(0xfffaff,0x979ca6,1.87));let sun=new T.DirectionalLight(0xfff2d6,2.22);sun.position.set(100,130,40);scene.add(sun);
  let [data,terrain]=await Promise.all([fetch('survey.json').then(r=>r.json()),fetch('bank.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b)[0]===31?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b),document.fonts.load('24px F'),readGameText()]);
  route=data.route;trees=data.trees;blocks=data.blocks;roadLines=data.roads;
- bank(terrain);prepare();landscape();makeTraffic(data.truckPath);car();initJobs(data);$('menu').hidden=false;welcome();tick(performance.now())
+ bank(terrain);siteDetails();prepare();landscape();makeTraffic(data.truckPath);car();initJobs(data);$('menu').hidden=false;welcome();tick(performance.now())
 }
 init().catch(e=>{$('heading').textContent=uiText('driving.unableToStart');$('copy').textContent=e.message+'';console.error(e)})

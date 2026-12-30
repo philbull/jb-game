@@ -288,7 +288,16 @@ enteringControlRoom = Entering control room…
 parkInBlueForNight = Park in blue for Night shift
 unableToStart = Unable to start
 
+[collection]
+bike = bicycle
+lamp = standing lamp
+notebook = notebook
+cricket = cricket bat and ball
+found = Lovell’s {item} · ★ {count}/4
+
 [signs]
+hydrogen = Hydrogen
+arrayHQ = Array HQ
 parking = P
 staffOnly = STAFF ONLY
 teaSec = TEA  /  3 SEC

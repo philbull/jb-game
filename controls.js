@@ -50,6 +50,14 @@ function safeText(value){
 
 // English defaults allow play when the text file is unavailable.
 const defaultWords={
+ "collection.bike": "bicycle",
+ "collection.lamp": "standing lamp",
+ "collection.notebook": "notebook",
+ "collection.cricket": "cricket bat and ball",
+ "collection.found": "Lovell’s {item} · ★ {count}/4",
+ "signs.hydrogen": "Hydrogen",
+ "signs.arrayHQ": "Array HQ",
+
  "repair.title": "Lovell repairs",
  "repair.park": "Park in orange for repairs",
  "repair.kicker": "LOVELL  /  REAR STRUCTURE",

@@ -64,7 +64,9 @@ Open <http://127.0.0.1:8000/>. On Windows, use `py -m http.server 8000 --bind 12
 
 - Select **About** on the welcome or pause screen for credits and licence links.
 
-This is the v3.8 tester build. The mission menu also opens both mini-games. Selecting one during a mission ends that mission and returns you to free drive afterwards. All five missions are available immediately. Set `TEST_ALL_MISSIONS` to `false` in `game.js` to restore the progressive mission menu.
+Collect Bernard Lovell’s four lost possessions by driving over them in Free Drive or any mission. Gold stars on a tab above the inset map show progress, saved locally in your browser.
+
+This is the v3.9.1 tester build. The mission menu also opens both mini-games. Selecting one during a mission ends that mission and returns you to free drive afterwards. All five missions are available immediately. Set `TEST_ALL_MISSIONS` to `false` in `game.js` to restore the progressive mission menu.
 
 ## Files and rights
 
